@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#E61B3F">
+<meta name="application-version" content="1.0">
 <meta name="description" content="Algoritmos de urgencia en atención primaria — Salud Constitución. Apoyo clínico con indicaciones listas para la ficha electrónica.">
 <title>Urgencias en Atención Primaria · Salud Constitución</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -63,7 +64,6 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 110px}
 .card-em .tx{min-width:0}
 .card-em .tx b{display:block;font-size:.98rem;line-height:1.2}
 .card-em .tx small{display:block;color:var(--gris);font-size:.78rem;margin-top:3px;line-height:1.25}
-.card-em .cnt{display:inline-block;margin-top:5px;font-size:.68rem;font-weight:700;color:var(--aj);background:var(--aj-bg);border-radius:6px;padding:1px 6px}
 .aviso{margin-top:26px;background:var(--card);border-left:4px solid var(--rojo);border-radius:10px;padding:12px 14px;color:var(--gris);font-size:.85rem;box-shadow:var(--sombra)}
 
 /* ---------- Vista módulo ---------- */
@@ -106,13 +106,6 @@ table.t th{background:var(--rojo-claro);color:var(--rojo-prof)}
 table.t tr.sel td{background:var(--sel);font-weight:700}
 .caja{background:var(--card);border:1.5px solid var(--gris-claro);border-radius:var(--radio);padding:12px 14px;margin-bottom:14px;box-shadow:var(--sombra)}
 .caja h3{margin:0 0 8px;font-size:.98rem;display:flex;align-items:center;gap:8px}
-.rev .orig{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;background:var(--gris-claro);border-radius:6px;padding:4px 6px;display:block;margin:5px 0;color:#3b3335;text-transform:uppercase}
-.rev p{margin:0;font-size:.88rem}
-.est{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;font-weight:800;border-radius:6px;padding:2px 7px;text-transform:uppercase;letter-spacing:.4px}
-.est.ok{color:var(--ok);background:var(--ok-bg)}
-.est.aj{color:var(--aj);background:var(--aj-bg)}
-.est.co{color:var(--co);background:var(--co-bg)}
-.est.nu{color:#2C4C8A;background:#E5ECF9}
 .fuentes li{margin:5px 0;font-size:.86rem}
 .barra-acc{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--barra);backdrop-filter:blur(6px);border-top:1px solid var(--gris-claro);z-index:15}
 .barra-acc .in{max-width:1180px;margin:0 auto;display:flex;gap:10px}
@@ -184,7 +177,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 120px;color:var(--gris);fon
 .pts{font-weight:800;border-radius:8px;padding:4px 10px;white-space:nowrap}
 .pts.ok{color:var(--ok);background:var(--ok-bg)}.pts.aj{color:var(--aj);background:var(--aj-bg)}.pts.co{color:var(--co);background:var(--co-bg)}
 
-/* ---------- v4: modo oscuro ---------- */
+/* ---------- modo oscuro ---------- */
 :root{--card:#fff;--barra:rgba(255,255,255,.96);--sel:#FFF7D6;color-scheme:light}
 [data-theme=oscuro]{
   color-scheme:dark;
@@ -202,7 +195,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 120px;color:var(--gris);fon
 input,select,textarea{color:var(--tinta)}
 .top .peso input{background:#fff;color:#8A0C22}
 
-/* ---------- v4: cabecera ---------- */
+/* ---------- cabecera ---------- */
 .top-btn{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;width:40px;height:40px;display:grid;place-items:center;flex:none;text-decoration:none}
 .top-btn:hover{background:rgba(255,255,255,.3)}
 .top .peso{margin-left:auto}
@@ -213,7 +206,7 @@ body.modo-ped header.top{box-shadow:inset 0 -4px 0 #FFC83D,0 2px 10px rgba(138,1
 @media(max-width:420px){.top-btn{width:36px;height:36px}.top-in{gap:8px}.top .marca b{font-size:.98rem}}
 @media(max-width:360px){.top .marca{display:none}}
 
-/* ---------- v4: hojas / menú ---------- */
+/* ---------- hojas / menú ---------- */
 .hoja-fondo{position:fixed;inset:0;background:rgba(20,10,12,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .15s ease}
 @media(min-width:700px){.hoja-fondo{align-items:center}}
 .hoja{background:var(--card);color:var(--tinta);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:6px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.25)}
@@ -230,7 +223,7 @@ body.modo-ped header.top{box-shadow:inset 0 -4px 0 #FFC83D,0 2px 10px rgba(138,1
 .vistas.ancho{display:flex}.vistas.ancho button{flex:1}
 .pasos-inst li{margin:8px 0}
 
-/* ---------- v4: teléfonos, herramientas, relacionados ---------- */
+/* ---------- teléfonos, herramientas, relacionados ---------- */
 .extras{margin:0 0 14px}
 .tel-row,.tools-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .tel-chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--rojo-suave);color:var(--rojo-osc);border-radius:999px;padding:6px 12px 6px 10px;text-decoration:none;font-size:.82rem;line-height:1.15}
@@ -254,7 +247,7 @@ body.modo-ped header.top{box-shadow:inset 0 -4px 0 #FFC83D,0 2px 10px rgba(138,1
 .modo-sel{margin-bottom:6px}
 .intro .selectores{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
-/* ---------- v4: asistente de paro ---------- */
+/* ---------- asistente de paro ---------- */
 .paro-ini{text-align:center;max-width:560px;margin:30px auto}
 .btn.gigante{font-size:1.3rem;padding:22px 30px;width:100%;margin:16px 0}
 .paro-top{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -284,14 +277,14 @@ body.modo-ped header.top{box-shadow:inset 0 -4px 0 #FFC83D,0 2px 10px rgba(138,1
 .hts summary{font-weight:700;cursor:pointer}
 .hts p{margin:8px 0 0;font-size:.9rem}
 
-/* ---------- v4: ISBAR, infusiones ---------- */
+/* ---------- ISBAR, infusiones ---------- */
 .cc.ancho{grid-column:1/-1}
 .cc input[type=text],.cc textarea{font:inherit;font-size:1rem;padding:7px 8px;border:1.5px solid var(--gris-claro);border-radius:8px;background:var(--card)}
 .cc textarea{resize:vertical}
 .ficha-wrap .calc h3{margin-bottom:10px}
 textarea.ficha.corta{min-height:34vh}
 
-/* ---------- v4: actualización ---------- */
+/* ---------- actualización ---------- */
 .update{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--tinta);color:var(--fondo);border-radius:999px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:40;font-size:.9rem;box-shadow:var(--sombra)}
 .update button{border:0;background:var(--rojo);color:#fff;border-radius:999px;padding:6px 12px;font-weight:700}
 
@@ -352,7 +345,6 @@ const P = id => { // parámetros del paciente para un módulo
   return Object.assign({ peso: estado.peso }, ex);
 };
 const tnkBanda = w => w < 60 ? 30 : w < 70 ? 35 : w < 80 ? 40 : w < 90 ? 45 : 50;
-const ESTADOS = { ok: ['ok', '✓ Concordante'], aj: ['aj', '⚠ Ajustar'], co: ['co', '✕ Corregir'], nu: ['nu', '+ Agregado'] };
 
 /* =========================================================
    Fuentes (verificadas 08-12-2026)
@@ -2090,9 +2082,9 @@ function bindVistas() {
 
 
 /* =========================================================
-   v4: constantes, teléfonos, modo, tema
+   Constantes, teléfonos, modo, tema
    ========================================================= */
-const VERSION = '4.0', FECHA_REV = '08-12-2026';
+const VERSION = '1.0', FECHA_REV = '08-12-2026';
 const MAIL = 'sebastianchamorrofaundez@gmail.com';
 const TEL = {
   sar: ['SAR Constitución', '+56 9 3708 2861', '+56937082861'],

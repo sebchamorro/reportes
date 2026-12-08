@@ -1,18 +1,54 @@
-URGENCIAS APS v4.0 - Salud Constitucion
-========================================
-Subir TODOS estos archivos a la raiz del repositorio de GitHub Pages
-(reemplazando el index.html anterior):
+URGENCIAS APS - versión 1.0
+Algoritmos de urgencia en atención primaria · Salud Constitución (DESAM Constitución)
+Fecha de publicación: 08-12-2026
+=====================================================================================
 
-  index.html, manifest.webmanifest, sw.js,
-  icon-192.png, icon-512.png, icon-maskable-512.png,
-  apple-touch-icon.png, favicon-32.png
+1. CONTENIDO DEL PAQUETE
+   index.html              Aplicación completa (algoritmos, herramientas, estilos y logos)
+   manifest.webmanifest    Datos para instalar la app (nombre, íconos, colores, accesos directos)
+   sw.js                   Service worker: funcionamiento sin conexión y actualizaciones
+   icon-192.png            Ícono de la app
+   icon-512.png            Ícono de la app (alta resolución)
+   icon-maskable-512.png   Ícono adaptable para Android
+   apple-touch-icon.png    Ícono para iPhone/iPad
+   favicon-32.png          Ícono de la pestaña del navegador
+   LEEME.txt               Este documento
+   NOTAS-DE-VERSION.txt    Contenido y alcance de la versión 1.0
 
-Actualizaciones futuras: basta con subir el nuevo index.html
-(la app lo descarga automaticamente cuando hay internet).
-Cambie VERSION dentro de sw.js solo si modifica iconos o el propio sw.js.
+2. PUBLICACIÓN EN GITHUB PAGES
+   a) Suba los 8 archivos de la app (todos menos los .txt, aunque pueden subirse también)
+      a la raíz del repositorio, reemplazando los archivos anteriores.
+   b) Settings > Pages: rama principal, carpeta / (root).
+   c) Espere 1 a 2 minutos y abra la dirección del sitio (https://<usuario>.github.io/<repositorio>/).
+   La instalación y el modo sin conexión solo funcionan desde esa dirección (https),
+   no abriendo index.html como archivo local.
 
-Instalar:
- - Android (Chrome): menu de 3 puntos > "Instalar aplicacion".
- - iPhone (Safari): Compartir > "Agregar a pantalla de inicio".
- - Computador (Chrome/Edge): icono de instalar en la barra de direcciones.
-Abrir una vez con internet; luego funciona sin conexion.
+3. INSTALACIÓN EN LOS DISPOSITIVOS
+   Android (Chrome):        menú ⋮ > "Instalar aplicación" (o desde Menú > Instalar app).
+   iPhone/iPad (Safari):    botón Compartir > "Agregar a pantalla de inicio".
+   Computador (Chrome/Edge): ícono de instalar en la barra de direcciones.
+   Abra la app una vez con internet; desde entonces funciona sin conexión.
+
+4. ACTUALIZACIONES
+   - Cambios de contenido: edite y suba solo index.html. La app descarga la versión nueva
+     automáticamente la próxima vez que se abra con internet.
+   - Si modifica íconos o sw.js: cambie VERSION en sw.js (por ejemplo '1.0.1'). Los usuarios
+     verán el aviso "Nueva versión disponible · Actualizar".
+   - Numeración sugerida: 1.0.x correcciones; 1.x nuevos algoritmos o herramientas;
+     2.0 cambios mayores de estructura. Actualice también VERSION y FECHA_REV en index.html
+     (se muestran en el pie del menú y en los reportes de error).
+
+5. REPORTE DE ERRORES
+   Menú > "Reportar un error", o el enlace al pie de las fuentes de cada algoritmo.
+   Abre un correo a sebastianchamorrofaundez@gmail.com con el algoritmo, el modo
+   (adulto/pediátrico), la versión y la fecha ya completados.
+
+6. PRIVACIDAD
+   La app no tiene servidor, cuentas ni registro de uso. En el dispositivo solo guarda
+   preferencias (peso, modo adulto/pediátrico, tema, vista). Los datos ingresados en
+   escalas, ISBAR y asistente de paro no se guardan de forma permanente: el registro del
+   paro se borra al cerrar la pestaña o la app.
+
+7. RESPONSABILIDAD CLÍNICA
+   Herramienta de apoyo. No reemplaza el juicio clínico ni los protocolos locales.
+   Verifique siempre el peso, las presentaciones y el arsenal disponible en su centro.

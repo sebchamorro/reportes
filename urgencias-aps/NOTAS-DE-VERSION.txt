@@ -1,0 +1,61 @@
+URGENCIAS APS - NOTAS DE VERSIÓN
+Salud Constitución (DESAM Constitución)
+=====================================================================================
+
+VERSIÓN 1.0 · 08-12-2026 · Primera versión de producción
+(Reemplaza las versiones beta de prueba.)
+
+ALCANCE
+Apoyo clínico para urgencias en atención primaria (SAR, CESFAM, CECOSF y postas rurales):
+algoritmo con dosis calculadas por peso -> texto listo para pegar en la ficha electrónica.
+Indicaciones contrastadas con guías vigentes al 08-12-2026; cada algoritmo enlaza sus fuentes.
+
+ALGORITMOS (40)
+Adultos (29)
+ - Electrolitos y metabólico: hiperkalemia, hipokalemia, hiponatremia, hipernatremia,
+   hipoglicemia, cetoacidosis diabética.
+ - Neurológico y toxicológico: status epiléptico, intoxicación por opioides,
+   intoxicación por organofosforados, ACV agudo / código ACV.
+ - Respiratorio y alergia: crisis asmática, exacerbación de EPOC, neumonía, anafilaxia.
+ - Cardiovascular y shock: emergencia hipertensiva / HTA severa, edema pulmonar agudo,
+   sepsis y shock séptico, shock, SCA/IAM (criterios ECG de la 5ª Definición Universal
+   de IAM 2026), TEP, TPSV, fibrilación auricular, bradicardia, dolor torácico agudo.
+ - Digestivo: hemorragia digestiva alta.
+ - Reanimación, trauma y vía aérea: paro cardiorrespiratorio, intubación de secuencia
+   rápida, trauma grave (XABCDE), traumatismo encéfalo craneano.
+Pediátricos (11)
+ - Paro cardiorrespiratorio, bradicardia/taquicardia, anafilaxia, convulsión/status,
+   crisis obstructiva, laringitis obstructiva, sepsis y shock séptico (Phoenix,
+   SSC 2026), hipoglicemia, cetoacidosis (ISPAD 2022), TEC (PECARN), intubación.
+
+CALCULADORAS DE ESCALAS (13)
+CURB-65/CRB-65, qSOFA, SIRS, NEWS2, Glasgow-Blatchford, GRACE, CHA2DS2-VA, sPESI,
+Glasgow, NIHSS, HEART, regla canadiense de TC, PECARN. El resultado se agrega a la ficha.
+
+HERRAMIENTAS
+ - Asistente de paro: tiempo total, ciclo de 2 min con alarma, contador desde la última
+   adrenalina, dosis/energías por peso (adulto y pediátrico), registro con hora,
+   5H y 5T, registro exportable a la ficha y a ISBAR.
+ - Calculadora de infusiones: 12 preparaciones estándar + personalizada; dosis <-> mL/h.
+ - Entrega ISBAR para traslado: centro de origen de la red DESAM, destino, signos vitales,
+   escalas e indicaciones importadas, fecha y hora automáticas.
+ - Modo pediátrico: algoritmos filtrados, peso independiente, estimación de peso por
+   edad (APLS) y encabezado identificado.
+ - Teléfonos con llamada directa: SAR, Hospital de Constitución, Hemodinamia HRT,
+   Regulador (solo ACV) y SAMU 131.
+ - Reporte de errores por correo prellenado.
+
+INTERFAZ
+ - Inicio por órgano comprometido (10 categorías) o listado completo con buscador.
+ - Urgencias relacionadas enlazadas entre algoritmos.
+ - Ficha con fecha y hora automáticas, opción MAYÚSCULAS y sin tildes.
+ - Modo claro, oscuro o automático. Optimizada para celular y escritorio.
+ - Instalable (PWA) y utilizable sin conexión.
+
+PENDIENTE PARA PRÓXIMAS VERSIONES
+ - Integración del arsenal farmacológico local de cada centro.
+
+LIMITACIONES CONOCIDAS
+ - Sin módulos de urgencias obstétricas, neonatales, psiquiátricas, quemaduras,
+   hipotermia/golpe de calor ni otras intoxicaciones.
+ - El texto se copia y pega en la ficha; no hay integración directa con el registro clínico.
