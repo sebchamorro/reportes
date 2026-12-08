@@ -1,0 +1,18 @@
+URGENCIAS APS v4.0 - Salud Constitucion
+========================================
+Subir TODOS estos archivos a la raiz del repositorio de GitHub Pages
+(reemplazando el index.html anterior):
+
+  index.html, manifest.webmanifest, sw.js,
+  icon-192.png, icon-512.png, icon-maskable-512.png,
+  apple-touch-icon.png, favicon-32.png
+
+Actualizaciones futuras: basta con subir el nuevo index.html
+(la app lo descarga automaticamente cuando hay internet).
+Cambie VERSION dentro de sw.js solo si modifica iconos o el propio sw.js.
+
+Instalar:
+ - Android (Chrome): menu de 3 puntos > "Instalar aplicacion".
+ - iPhone (Safari): Compartir > "Agregar a pantalla de inicio".
+ - Computador (Chrome/Edge): icono de instalar en la barra de direcciones.
+Abrir una vez con internet; luego funciona sin conexion.
