@@ -9,6 +9,8 @@ ALCANCE
 Apoyo clínico para urgencias en atención primaria (SAR, CESFAM, CECOSF y postas rurales):
 algoritmo con dosis calculadas por peso -> texto listo para pegar en la ficha electrónica.
 Indicaciones contrastadas con guías vigentes al 08-12-2026; cada algoritmo enlaza sus fuentes.
+Antibioticoterapia de neumonía según el Consenso chileno de NAC en adultos 2023
+(duración mínima de 5 días, guiada por la evolución clínica).
 
 ALGORITMOS (40)
 Adultos (29)
@@ -42,7 +44,7 @@ HERRAMIENTAS
  - Modo pediátrico: algoritmos filtrados, peso independiente, estimación de peso por
    edad (APLS) y encabezado identificado.
  - Teléfonos con llamada directa: SAR, Hospital de Constitución, Hemodinamia HRT,
-   Regulador (solo ACV) y SAMU 131.
+   Regulador (solo ACV), SAMU 131 y CITUC (+56 2 2635 3800) en intoxicaciones.
  - Reporte de errores por correo prellenado.
 
 INTERFAZ

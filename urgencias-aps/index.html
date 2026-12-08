@@ -388,7 +388,7 @@ const F = {
   esett: ['Kapur J et al. ESETT: levetiracetam, fosfenitoína y valproato en status refractario a BZD. N Engl J Med 2019', 'https://pubmed.ncbi.nlm.nih.gov/31774955/'],
   fluma: ['Flumazenil — advertencia: contraindicado si se usó BZD para controlar status epiléptico (PDR)', 'https://www.pdr.net/drug-summary/Flumazenil-flumazenil-1729'],
   ahaTox: ['Lavonas EJ et al. 2023 AHA Focused Update: Cardiac Arrest or Life-Threatening Toxicity Due to Poisoning. Circulation 2023', 'https://pubmed.ncbi.nlm.nih.gov/37721023/'],
-  nalox: ['Univ. of Calgary — Clinical Pharmacology Pearl: Naloxone (0,4 mg; 0,04 mg en dependientes; titulación)', 'https://cumming.ucalgary.ca/sites/default/files/teams/127/pearl-ofthe-week/CPT%20pearl%20naloxone.pdf'],
+  nalox: ['University of Calgary — Clinical Pharmacology Pearl: Naloxone (0,4 mg; 0,04 mg en dependientes; titulación)', 'https://cumming.ucalgary.ca/sites/default/files/teams/127/pearl-ofthe-week/CPT%20pearl%20naloxone.pdf'],
   ahaAls: ['AHA 2025 Guidelines — Part 9: Adult Advanced Life Support', 'https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support'],
   ahaBrady: ['AHA 2025 — Algoritmo bradicardia con pulso (adulto)', 'https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-Bradycardia-250514.pdf?sc_lang=en'],
   ahaTachy: ['AHA 2025 — Algoritmo taquiarritmia con pulso (adulto)', 'https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ACLS-Tachycardia-250514.pdf?sc_lang=en'],
@@ -403,8 +403,8 @@ const F = {
   ginaAbem: ['ABEM Key Advance — ED management of acute asthma in adults (GINA/NAEPP; reconfirmado 2025)', 'https://www.abem.org/key-advance_-acute-asthma-in-adults_practice-advance'],
   berodual: ['Berodual solución para nebulizar — ficha técnica (1 mL = fenoterol 0,5 mg + ipratropio 0,25 mg)', 'https://leki.urpl.gov.pl/files/77_Berodual_roztwor_do_nebulizacji_0_5mg0_25mg_ml.pdf'],
   gold: ['GOLD — manejo de exacerbación EPOC (resumen: SatO2 88–92%, prednisona 40 mg × 5 días)', 'https://epocrates.com/e/guideline/02_13-0'],
-  minsalNac: ['MINSAL GES — NAC de manejo ambulatorio en ≥65 años (amoxicilina 1 g c/8 h × 7 días)', 'https://diprece.minsal.cl/le-informamos/auge/acceso-guias-clinicas/guias-clinicas-desarrolladas-utilizando-manual-metodologico/neumonia-adquirida-en-la-comunidad-de-manejo-ambulatorio-en-mayores-de-65-anos-y-mas/recomendaciones/4-recomendacion-juicio-del-panel-y-evidencia/'],
-  consNac: ['Consenso chileno NAC del adulto. Rev Chil Infectol 2005 (ceftriaxona en hospitalizados)', 'https://repositorio.uchile.cl/handle/2250/164165'],
+  minsalNac: ['MINSAL GES — NAC de manejo ambulatorio en ≥65 años (sugiere betalactámicos)', 'https://diprece.minsal.cl/le-informamos/auge/acceso-guias-clinicas/guias-clinicas-desarrolladas-utilizando-manual-metodologico/neumonia-adquirida-en-la-comunidad-de-manejo-ambulatorio-en-mayores-de-65-anos-y-mas/recomendaciones/4-recomendacion-juicio-del-panel-y-evidencia/'],
+  consNac23: ['Arancibia F, Saldías F et al. Consenso chileno de neumonía adquirida en la comunidad en adultos. Rev Chil Enferm Respir 2023;39(1) (duración mínima 5 días)', 'http://dx.doi.org/10.4067/s0717-73482023000100009'],
   atsNac: ['ATS 2025 — Diagnosis and Management of Community-acquired Pneumonia (corticoides solo en NAC grave)', 'https://academic.oup.com/ajrccm/article/212/1/24/8435770'],
   rcukAna: ['Resuscitation Council UK 2021 — Emergency treatment of anaphylaxis (resumen, Clin Med 2022)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9345203'],
   rcukAna2: ['Dodd A et al. Evidence update for the treatment of anaphylaxis. Resuscitation 2021', 'https://pubmed.ncbi.nlm.nih.gov/33895231/'],
@@ -718,7 +718,7 @@ const M = [
   } },
 
 /* ---------------- OPIOIDES ---------------- */
-{ id: 'opio', g: 1, ab: 'OPI', t: 'Intoxicación por opioides', s: 'Morfina, codeína, fentanilo',
+{ id: 'opio', g: 1, ab: 'OPI', t: 'Intoxicación por opioides', s: 'Morfina, codeína, fentanilo', tel: ['cituc', 'samu', 'hosp'],
   algo: p => [
     { k: 'alerta', t: 'Primero ventilar', d: ['Abrir vía aérea, O₂ y ventilación con bolsa-mascarilla si hay hipoventilación.', 'Sin pulso → RCP inmediata; no retrasarla por la naloxona.'] },
     { t: 'Naloxona', d: [
@@ -726,6 +726,7 @@ const M = [
       `Intranasal: ${D('2–4 mg')}.`,
       'Repetir c/2–3 min hasta FR > 10/min y ventilación adecuada (objetivo: respirar, no despertar del todo).',
       'Sin respuesta tras ~10 mg: reconsiderar el diagnóstico.'] },
+    { k: 'decision', t: 'Asesoría toxicológica', d: ['CITUC <a href="tel:+56226353800">+56 2 2635 3800</a> (24 h): opioides de liberación prolongada, coingesta o dosis repetidas de naloxona.'] },
     { t: 'Observar', d: ['La naloxona dura 20–90 min, menos que muchos opioides (metadona, liberación prolongada): vigilar resedación.', 'Si se requieren dosis repetidas: infusión (≈ 2/3 de la dosis efectiva por hora) y traslado.', 'Prever abstinencia aguda (agitación, vómitos).'] }
   ],
   src: ['ahaTox', 'nalox', 'ahaAls'],
@@ -735,7 +736,8 @@ const M = [
     '1. Permeabilizar vía aérea. O2; ventilación con bolsa-mascarilla si hipoventila.',
     '2. Naloxona 0,4 mg EV/IM (0,04 mg EV en usuario crónico), repetir c/2-3 min hasta FR >10/min.',
     '3. Monitorización continua (SatO2, FR, conciencia).',
-    '4. Observación por riesgo de resedación; si requiere dosis repetidas, infusión y traslado.'
+    '4. Observación por riesgo de resedación; si requiere dosis repetidas, infusión y traslado.',
+    '5. Consulta a CITUC (+56 2 2635 3800) según evolución o coingesta.'
   ] },
 
 /* ---------------- ASMA ---------------- */
@@ -788,19 +790,23 @@ const M = [
   algo: p => [
     { t: 'Gravedad', d: ['CURB-65 o CRB-65 si no hay BUN (calculadora abajo). 0–1 ambulatorio · 2 hospitalizar · ≥ 3 grave.', 'O₂ para SatO₂ ≥ 92% (88–92% si EPOC).'] },
     { t: 'Antibiótico precoz', d: [
-      `Ambulatorio sin comorbilidad: ${D('amoxicilina 1 g VO c/8 h × 7 días')}.`,
-      `≥ 65 años o comorbilidad: ${D('amoxicilina-ác. clavulánico 875/125 mg c/12 h')} × 7 días.`,
+      `Ambulatorio sin comorbilidad: ${D('amoxicilina 1 g VO c/8 h × 5 días')}.`,
+      `≥ 65 años o comorbilidad (cardiaca, respiratoria, hepática o renal crónica, diabetes, alcoholismo, cáncer, asplenia): ${D('amoxicilina-ác. clavulánico 875/125 mg c/12 h × 5 días')}.`,
       `Hospitalización: ${D('ceftriaxona 1–2 g EV c/24 h')}; si es grave, agregar macrólido o quinolona.`] },
+    { t: 'Duración', d: [`${D('Mínimo 5 días')}, guiada por la evolución clínica; prolongar solo si no hay estabilidad clínica o hay complicaciones (consenso chileno 2023).`, 'Control clínico a las 48–72 h en manejo ambulatorio.'] },
     { t: 'Corticoide', d: ['Solo en NAC grave hospitalizada (ATS 2025). No en NAC no grave ni por influenza.'] },
     { t: 'Sepsis o shock', d: ['Ver módulo "Hipotensión / shock".'] }
   ],
-  src: ['minsalNac', 'consNac', 'atsNac'],
+  src: ['consNac23', 'minsalNac', 'atsNac'],
   ficha: p => [
     'INDICACIONES - NEUMONÍA ADQUIRIDA EN LA COMUNIDAD',
     `Peso: ${p.peso} kg`,
     '1. O2 para SatO2 >=92%. Monitorización.',
     '2. Hemograma, PCR, creatinina, BUN, ELP. Rx tórax.',
-    '3. Ceftriaxona 2 g EV (si hospitalización) / amoxicilina 1 g VO c/8 h por 7 días (ambulatorio).',
+    '3. Ambulatorio sin comorbilidad: amoxicilina 1 g VO c/8 h por 5 días.',
+    '   >=65 años o comorbilidad: amoxicilina/ác. clavulánico 875/125 mg VO c/12 h por 5 días.',
+    '   Hospitalización: ceftriaxona 2 g EV.',
+    '   Control clínico en 48-72 h.',
     '4. Paracetamol 1 g VO/EV si fiebre.',
     '5. Evaluar hospitalización/traslado según CURB-65.'
   ] },
@@ -1299,7 +1305,7 @@ const M = [
   ] },
 
 /* ================= ADULTO: ORGANOFOSFORADOS ================= */
-{ id: 'organo', g: 1, ab: 'OF', t: 'Intoxicación por organofosforados', s: 'Plaguicidas inhibidores de colinesterasa', tel: ['samu', 'hosp'], rel: ['iot', 'bradi', 'status', 'pcr'],
+{ id: 'organo', g: 1, ab: 'OF', t: 'Intoxicación por organofosforados', s: 'Plaguicidas inhibidores de colinesterasa', tel: ['cituc', 'samu', 'hosp'], rel: ['iot', 'bradi', 'status', 'pcr'],
   algo(p) {
     const w = p.peso, dosis = [2, 4, 8, 16, 32].map(x => x + ' mg').join(' → ');
     return [
@@ -1316,7 +1322,7 @@ const M = [
         'Mantención: infusión de 10–20% de la dosis total de carga por hora; vigilar toxicidad atropínica (delirio, hipertermia, íleo).'] },
       { t: 'Pralidoxima (si está disponible)', d: [`Esquema OMS: ${D(Math.round(30 * w) + ' mg EV en 20 min')} (30 mg/kg) y luego ${D(Math.round(8 * w) + ' mg/h')} (8 mg/kg/h). Beneficio controvertido; no retrasa la atropina.`] },
       { t: 'Convulsiones y agitación', d: ['Diazepam 10 mg EV o midazolam (ver Status epiléptico).'] },
-      { k: 'decision', t: 'Derivación y notificación', d: ['Derivar siempre: riesgo de síndrome intermedio (debilidad respiratoria a las 24–96 h).', 'Consultar al centro toxicológico (CITUC) y notificar la intoxicación por plaguicidas a la autoridad sanitaria.'] }
+      { k: 'decision', t: 'Derivación y notificación', d: ['Derivar siempre: riesgo de síndrome intermedio (debilidad respiratoria a las 24–96 h).', 'Consultar a CITUC <a href="tel:+56226353800">+56 2 2635 3800</a> (24 h) y notificar la intoxicación por plaguicidas a la autoridad sanitaria.'] }
     ];
   },
   src: ['opEdd', 'opMerck', 'ahaTox'],
@@ -1328,7 +1334,8 @@ const M = [
     '3. Atropina 2 mg EV; duplicar dosis c/5 min hasta tórax limpio, FC >80 y PAS >80. Registrar dosis acumulada.',
     '4. Si convulsiones: diazepam 10 mg EV.',
     '5. Evitar succinilcolina si requiere IOT.',
-    '6. Traslado a SU hospitalario. Notificar intoxicación por plaguicidas.'
+    '6. Consulta a CITUC (+56 2 2635 3800).',
+    '7. Traslado a SU hospitalario. Notificar intoxicación por plaguicidas.'
   ] },
 
 /* ================= ADULTO: TRAUMA ================= */
@@ -2091,7 +2098,8 @@ const TEL = {
   hosp: ['Hospital de Constitución', '71 241 1928', '+56712411928'],
   hemo: ['Hemodinamia HRT', '+56 9 8370 7168', '+56983707168'],
   reg: ['Regulador (solo ACV)', '73 263 2163', '+56732632163'],
-  samu: ['SAMU', '131', '131']
+  samu: ['SAMU', '131', '131'],
+  cituc: ['CITUC (Información Toxicológica UC)', '+56 2 2635 3800', '+56226353800']
 };
 const ICO_TEL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
 const enModo = m => estado.modo === 'ped' ? !!m.ped : !m.ped;
