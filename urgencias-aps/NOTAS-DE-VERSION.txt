@@ -2,6 +2,33 @@ URGENCIAS APS - NOTAS DE VERSIÓN
 Salud Constitución (DESAM Constitución)
 =====================================================================================
 
+VERSIÓN 1.0.2 · 10-12-2026
+ - Carro de paro incorporado (planilla de revisión trimestral, 31 fármacos): cada algoritmo
+   distingue botiquín SAR/SUR (verde) y carro de paro (azul), con presentación de cada uno.
+ - Equivalencias locales indicadas en el panel: vecuronio (no hay rocuronio), propranolol EV
+   (no hay metoprolol), lanatósido C (no hay digoxina), tenecteplase (no hay alteplase),
+   glucosa 30% diluida 1:2 para obtener SG 10%.
+ - Fármacos que siguen sin figurar en ningún listado quedan en gris (p. ej., noradrenalina,
+   ceftriaxona, ácido tranexámico, sulfato de magnesio, ketamina, fentanilo).
+ - Ventana emergente de novedades al iniciar cada versión nueva y acceso en Menú > Novedades.
+ - Aviso: la planilla indica nitroglicerina 0,05 mg/1 mL; verificar concentración real.
+
+-------------------------------------------------------------------------------------
+
+VERSIÓN 1.0.1 · 10-12-2026
+ - Arsenal SAR/SUR: cada algoritmo marca los fármacos según el listado de medicamentos
+   disponibles (verde disponible · ámbar otra presentación o vía · gris no figura).
+ - Panel desplegable "Arsenal SAR/SUR" en cada algoritmo con presentación, tipo de uso
+   (interno, entrega ambulatoria, controlado) y equivalencias en comprimidos
+   (ej.: AAS 300 mg = 3 comp de 100 mg; clopidogrel 300 mg = 4 comp de 75 mg).
+ - Avisos locales: amoxicilina/clavulánico solo 500/125 mg (875/125 no disponible);
+   clorfenamina y paracetamol solo vía oral; ipratropio solo para nebulizar;
+   claritromicina con anotación "sin stock".
+ - Calculadora de infusiones: indica si el fármaco figura en el listado.
+ - Opción en el menú para activar o desactivar la marca de disponibilidad.
+
+-------------------------------------------------------------------------------------
+
 VERSIÓN 1.0 · 08-12-2026 · Primera versión de producción
 (Reemplaza las versiones beta de prueba.)
 

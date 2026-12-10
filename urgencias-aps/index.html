@@ -300,6 +300,46 @@ textarea.ficha.corta{min-height:34vh}
   .modo-sel{margin-bottom:0}
 }
 .peso-ped .calc-campos{grid-template-columns:1fr 1fr}
+/* ---------- arsenal SAR/SUR ---------- */
+.fx{border-bottom:2px solid;padding:0 1px;border-radius:2px;cursor:help}
+.fx-ok{border-color:#1F9D61;background:rgba(31,157,97,.10)}
+.fx-par{border-color:#D98E04;background:rgba(217,142,4,.12)}
+.fx-no,.fx-x{border-bottom:2px dashed #9A8F91}
+.dose .fx{background:transparent}
+.arsenal{background:var(--card);border:1.5px solid var(--gris-claro);border-radius:12px;margin:0 0 14px;padding:0 12px}
+.arsenal summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;cursor:pointer;font-weight:700;list-style:none}
+.arsenal summary::-webkit-details-marker{display:none}
+.arsenal summary::after{content:'▾';color:var(--gris);margin-left:6px}
+.arsenal[open] summary::after{content:'▴'}
+.ars-t{flex:1}
+.ars-c{display:flex;gap:6px}
+.ars-c b{font-size:.78rem;border-radius:999px;padding:2px 8px}
+.c-ok{background:var(--ok-bg);color:var(--ok)}.c-par{background:var(--aj-bg);color:var(--aj)}.c-no{background:var(--gris-claro);color:var(--gris)}
+.arsenal ul{list-style:none;margin:0 0 8px;padding:0}
+.arsenal li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--gris-claro);font-size:.9rem}
+.arsenal li i{font-style:normal;font-weight:800;width:18px;text-align:center;flex:none}
+.arsenal li.ars-ok i{color:var(--ok)}.arsenal li.ars-par i{color:var(--aj)}.arsenal li.ars-no i,.arsenal li.ars-x i{color:var(--gris)}
+.arsenal li span{color:var(--gris)}
+.arsenal li em{font-style:normal;font-size:.72rem;background:var(--gris-claro);border-radius:5px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.arsenal li small{display:block;color:var(--gris);margin-top:2px}
+.arsenal .nota{font-size:.78rem;margin:4px 0 10px}
+.ars-chip{display:inline-block;font-size:.82rem;border-radius:8px;padding:4px 10px;margin-top:4px}
+.ars-chip.ok{background:var(--ok-bg);color:var(--ok)}.ars-chip.par{background:var(--aj-bg);color:var(--aj)}.ars-chip.no{background:var(--gris-claro);color:var(--gris)}
+.fx-cp{border-color:#2F6FD0;background:rgba(47,111,208,.10)}
+.c-cp{background:rgba(47,111,208,.14);color:#2F6FD0}
+[data-theme=oscuro] .c-cp{color:#8DB6FF}
+.arsenal li.ars-cp i{color:#2F6FD0}
+.arsenal li em.lb{background:var(--ok-bg);color:var(--ok)}
+.arsenal li em.lc{background:rgba(47,111,208,.14);color:#2F6FD0}
+[data-theme=oscuro] .arsenal li em.lc{color:#8DB6FF}
+.ars-chip.cp{background:rgba(47,111,208,.14);color:#2F6FD0}
+.nov{margin-bottom:12px}
+.nov-v{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--rojo-suave);padding-bottom:4px;margin-bottom:6px}
+.nov-v span{color:var(--gris);font-size:.82rem}
+.nov ul{margin:0;padding-left:20px}.nov li{margin:6px 0;line-height:1.4}
+.nov-ok{width:100%;margin-top:8px}
+@media print{.fx{border:0;background:none}.arsenal{display:none}}
+
 @media print{header.top,.barra-acc,.tabs{display:none}.panel{display:block!important}}
 </style>
 </head>
@@ -339,7 +379,7 @@ const store = {
   get(k, def) { try { const v = localStorage.getItem('sar_' + k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } },
   set(k, v) { try { localStorage.setItem('sar_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const estado = { peso: store.get('peso', 70), mayus: store.get('mayus', false), sinTildes: store.get('sinTildes', false), vista: store.get('vista', 'org'), extra: store.get('extra', {}), modo: store.get('modo', 'adulto'), tema: store.get('tema', 'auto'), pesoPed: store.get('pesoPed', 20), pesoAd: store.get('pesoAd', 70) };
+const estado = { peso: store.get('peso', 70), mayus: store.get('mayus', false), sinTildes: store.get('sinTildes', false), vista: store.get('vista', 'org'), extra: store.get('extra', {}), modo: store.get('modo', 'adulto'), tema: store.get('tema', 'auto'), arsenal: store.get('arsenal', true), pesoPed: store.get('pesoPed', 20), pesoAd: store.get('pesoAd', 70) };
 const P = id => { // parámetros del paciente para un módulo
   const ex = estado.extra[id] || {};
   return Object.assign({ peso: estado.peso }, ex);
@@ -1806,7 +1846,8 @@ function vistaModulo(m) {
   };
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
   setTab('algo');
-  bindInputs(m, () => { $('#pAlgo').innerHTML = htmlAlgo(m); });
+  aplicarArsenal(m);
+  bindInputs(m, () => { $('#pAlgo').innerHTML = htmlAlgo(m); aplicarArsenal(m); });
   bindCalc(m);
   window.scrollTo(0, 0);
 }
@@ -2091,7 +2132,7 @@ function bindVistas() {
 /* =========================================================
    Constantes, teléfonos, modo, tema
    ========================================================= */
-const VERSION = '1.0', FECHA_REV = '08-12-2026';
+const VERSION = '1.0.2', FECHA_REV = '10-12-2026';
 const MAIL = 'sebastianchamorrofaundez@gmail.com';
 const TEL = {
   sar: ['SAR Constitución', '+56 9 3708 2861', '+56937082861'],
@@ -2153,14 +2194,19 @@ function hojaMenu() {
     <button class="menu-item" data-acc="tel">${ICO_TEL} Teléfonos</button>
     <div class="menu-sec">Apariencia</div>
     <div class="vistas ancho"><button data-tema="auto" class="${estado.tema === 'auto' ? 'act' : ''}">Auto</button><button data-tema="claro" class="${estado.tema === 'claro' ? 'act' : ''}">Claro</button><button data-tema="oscuro" class="${estado.tema === 'oscuro' ? 'act' : ''}">Oscuro</button></div>
+    <div class="menu-sec">Arsenal SAR/SUR y carro de paro</div>
+    <div class="vistas ancho"><button data-ars="1" class="${estado.arsenal !== false ? 'act' : ''}">Marcar disponibilidad</button><button data-ars="0" class="${estado.arsenal === false ? 'act' : ''}">No marcar</button></div>
     <div class="menu-sec">App</div>
     ${instal}
+    <button class="menu-item" data-acc="nov">✦ Novedades de la versión</button>
     <a class="menu-item" href="${mailError('General')}">✉ Reportar un error</a>
     <div class="menu-pie">Urgencias APS v${VERSION} · Salud Constitución<br>Contrastado con guías vigentes al ${FECHA_REV}.</div>`, d => {
     d.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => { setModo(b.dataset.modo); cerrarHoja(); location.hash = '#/'; ruta(); }));
     d.querySelectorAll('[data-tema]').forEach(b => b.addEventListener('click', () => { estado.tema = b.dataset.tema; store.set('tema', estado.tema); aplicarTema(); d.querySelectorAll('[data-tema]').forEach(x => x.classList.toggle('act', x === b)); }));
+    d.querySelectorAll('[data-ars]').forEach(b => b.addEventListener('click', () => { estado.arsenal = b.dataset.ars === '1'; store.set('arsenal', estado.arsenal); d.querySelectorAll('[data-ars]').forEach(x => x.classList.toggle('act', x === b)); if (location.hash.startsWith('#/m/')) ruta(); }));
     d.querySelectorAll('a.menu-item').forEach(a => a.addEventListener('click', cerrarHoja));
     const t = d.querySelector('[data-acc=tel]'); if (t) t.addEventListener('click', hojaTelefonos);
+    const nv = d.querySelector('[data-acc=nov]'); if (nv) nv.addEventListener('click', () => hojaNovedades(true));
     const i = d.querySelector('[data-acc=instalar]'); if (i) i.addEventListener('click', instalar);
   });
 }
@@ -2427,7 +2473,7 @@ function vistaInfusion() {
   const opt = (arr, sel) => arr.map(x => `<option ${x === sel ? 'selected' : ''}>${x}</option>`).join('');
   app.innerHTML = `<div class="ficha-wrap"><div class="mod-head"><span class="badge-em">💧</span><div><h1>Calculadora de infusiones</h1><p>Usa el peso del encabezado: <b id="iPeso">${estado.peso} kg</b>.</p></div></div>
     <div class="caja calc"><div class="calc-campos">
-      <label class="cc" style="grid-column:1/-1"><span>Fármaco / preparación estándar</span><select id="iP">${PRESETS.map((p, i) => `<option value="${i}" ${i === inf.p ? 'selected' : ''}>${p[0]}${p[0] !== 'Personalizado' ? ` · ${p[1]} ${p[2]} en ${p[3]} mL` : ''}</option>`).join('')}</select></label>
+      <label class="cc" style="grid-column:1/-1"><span>Fármaco / preparación estándar</span><select id="iP">${PRESETS.map((p, i) => `<option value="${i}" ${i === inf.p ? 'selected' : ''}>${p[0]}${p[0] !== 'Personalizado' ? ` · ${p[1]} ${p[2]} en ${p[3]} mL` : ''}</option>`).join('')}</select><span id="iArs"></span></label>
       <label class="cc"><span>Cantidad</span><input id="iC" type="number" step="any" inputmode="decimal" value="${inf.cant}"></label>
       <label class="cc"><span>Unidad</span><select id="iU">${opt(Object.keys(UCANT), inf.u)}</select></label>
       <label class="cc"><span>Volumen total (mL)</span><input id="iV" type="number" step="any" inputmode="decimal" value="${inf.vol}"></label>
@@ -2451,6 +2497,7 @@ function calcInf() {
   const w = estado.peso, fac = dF * (porKg ? w : 1) * porMin; // base/h por unidad de dosis
   const cTxt = cTipo === 'u' ? nf(conc, 2) + ' U/mL' : (conc >= 1000 ? nf(conc / 1000, 3) + ' mg/mL' : nf(conc, 2) + ' mcg/mL');
   const p = PRESETS[inf.p];
+  { const a = p[0] !== 'Personalizado' && arsDe(p[0]), el = $('#iArs'); if (el) el.innerHTML = a ? `<span class="ars-chip ${a.e === 'x' ? 'no' : a.e}">${ARS_ICO[a.e]} ${ARS_E[a.e][1]}${a.p ? ': ' + a.p : ''}</span>` : ''; }
   if (inf.mlh !== '' && !isNaN(inf.mlh)) {
     const d = inf.mlh * conc / fac;
     res.innerHTML = `<span class="pts ok">${nf(d, 3)} ${inf.ud}</span><span>a ${nf(inf.mlh, 1)} mL/h · concentración ${cTxt}</span>`;
@@ -2556,6 +2603,189 @@ function registrarSW() {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!recargado) { recargado = true; location.reload(); } });
 }
 
+
+/* =========================================================
+   Arsenal SAR/SUR (dic-2026): botiquín SAR/SUR + carro de paro
+   e: 'ok' disponible en botiquín · 'cp' solo en carro de paro · 'par' otra presentación/vía · 'no' no figura
+   l: 'b' botiquín SAR/SUR · 'c' carro de paro (planilla de revisión trimestral)
+   u: 'int' uso interno · 'ent' entrega ambulatoria · 'ctrl' controlado
+   p: presentación en botiquín · pc: presentación en carro de paro
+   Para actualizar: editar esta tabla y subir index.html.
+   ========================================================= */
+const ARSENAL_FECHA = 'dic-2026';
+const ARS = [
+  // --- botiquín SAR/SUR (y carro de paro cuando corresponde) ---
+  { k: 'amoxclav', n: 'Amoxicilina/ác. clavulánico', re: 'amoxicilina\\s*[-/]\\s*(?:ác\\.?|ácido)?\\s*clavul[aá]nico', e: 'par', l: 'b', p: '500/125 mg comp', u: 'ent', nota: 'La presentación 875/125 mg no está disponible (tachada). Equivalente: 500/125 mg VO c/8 h.' },
+  { k: 'amox', n: 'Amoxicilina', re: 'amoxicilina', e: 'ok', l: 'b', p: '500 mg comp · 500 mg/5 mL susp.', u: 'ent', nota: '1 g = 2 comp de 500 mg.' },
+  { k: 'aas', n: 'Ácido acetilsalicílico', re: 'AAS|ácido acetilsalicílico|aspirina', e: 'ok', l: 'bc', p: '100 mg y 500 mg comp', pc: '500 mg comp', u: 'int', nota: '300 mg = 3 comp de 100 mg.' },
+  { k: 'clopi', n: 'Clopidogrel', re: 'clopidogrel', e: 'ok', l: 'bc', p: '75 mg comp', pc: '75 mg comp', u: 'int', nota: '300 mg = 4 comp · 600 mg = 8 comp.' },
+  { k: 'capto', n: 'Captopril', re: 'captopril', e: 'ok', l: 'b', p: '25 mg comp', u: 'ent' },
+  { k: 'labet', n: 'Labetalol', re: 'labetalol', e: 'ok', l: 'bc', p: '100 mg/20 mL amp (5 mg/mL)', pc: '5 mg/mL', u: 'int' },
+  { k: 'furo', n: 'Furosemida', re: 'furosemida', e: 'ok', l: 'bc', p: '20 mg/1 mL amp', pc: '20 mg/1 mL amp', u: 'int' },
+  { k: 'insu', n: 'Insulina cristalina', re: 'insulina(?:\\s+cristalina)?', e: 'ok', l: 'b', p: 'Insulina cristalina', u: 'int' },
+  { k: 'salbu', n: 'Salbutamol', re: 'salbutamol', e: 'ok', l: 'bc', p: '100 mcg IDM · solución para nebulizar', pc: 'solución 0,5% (5 mg/mL)', u: 'int' },
+  { k: 'ipra', n: 'Bromuro de ipratropio', re: '(?:bromuro de\\s+)?ipratropio', e: 'par', l: 'b', p: 'Solución para nebulizar', u: 'int', nota: 'Solo solución para NBZ (no figura IDM).' },
+  { k: 'hidro', n: 'Hidrocortisona', re: 'hidrocortisona', e: 'ok', l: 'bc', p: '100 mg y 500 mg fco-amp', pc: '100 mg fco-amp', u: 'int' },
+  { k: 'predni', n: 'Prednisona', re: 'prednisona(?:\\s*/\\s*prednisolona)?', e: 'ok', l: 'b', p: '5 mg y 20 mg comp · 20 mg/5 mL susp.', u: 'ent', nota: '40 mg = 2 comp de 20 mg. Pediátrico: suspensión 20 mg/5 mL (4 mg/mL).' },
+  { k: 'clorfe', n: 'Clorfenamina', re: 'clorfenamina', e: 'ok', l: 'bc', p: '4 mg comp · 2 mg/5 mL jarabe', pc: '10 mg/1 mL amp (EV/IM)', u: 'ent' },
+  { k: 'parac', n: 'Paracetamol', re: 'paracetamol', e: 'par', l: 'b', p: '500 mg y 80 mg comp · gotas', u: 'ent', nota: 'Solo vía oral: no figura presentación EV.' },
+  { k: 'ketoro', n: 'Ketorolaco', re: 'ketorolaco', e: 'ok', l: 'b', p: '30 mg/1 mL amp', u: 'int', nota: 'Comprimidos de 10 mg no disponibles (tachados).' },
+  { k: 'metami', n: 'Metamizol', re: 'metamizol|dipirona', e: 'ok', l: 'b', p: '1 g/2 mL amp · 300 mg comp · 250 mg supositorio', u: 'int' },
+  { k: 'metoclo', n: 'Metoclopramida', re: 'metoclopramida', e: 'ok', l: 'b', p: '10 mg comp · 10 mg/2 mL amp', u: 'int' },
+  { k: 'beta', n: 'Betametasona', re: 'betametasona', e: 'ok', l: 'b', p: '4 mg/1 mL amp', u: 'int' },
+  { k: 'diclo', n: 'Diclofenaco', re: 'diclofenaco', e: 'ok', l: 'b', p: '50 mg comp · 75 mg/3 mL amp', u: 'int' },
+  { k: 'clari', n: 'Claritromicina', re: 'claritromicina', e: 'par', l: 'b', p: '500 mg comp', u: 'ent', nota: 'Anotación "sin stock" junto a esta fila en el listado: confirmar disponibilidad.' },
+  { k: 'cipro', n: 'Ciprofloxacino', re: 'ciprofloxacino', e: 'ok', l: 'b', p: '500 mg comp', u: 'ent' },
+  { k: 'penna', n: 'Penicilina sódica', re: 'penicilina\\s+(?:G\\s+)?sódica', e: 'ok', l: 'b', p: '2.000.000 UI fco-amp', u: 'int' },
+  { k: 'midaz', n: 'Midazolam', re: 'midazolam', e: 'ok', l: 'bc', p: '5 mg/1 mL amp', pc: '5 mg/1 mL amp', u: 'ctrl' },
+  { k: 'diaz', n: 'Diazepam', re: 'diazepam', e: 'ok', l: 'bc', p: '10 mg/2 mL amp', pc: '10 mg amp', u: 'ctrl' },
+  { k: 'morfi', n: 'Morfina', re: 'morfina', e: 'ok', l: 'bc', p: '10 mg/1 mL amp', pc: '10 mg/1 mL amp', u: 'ctrl' },
+  { k: 'halo', n: 'Haloperidol', re: 'haloperidol', e: 'ok', l: 'b', p: '5 mg/1 mL amp', u: 'ctrl' },
+  { k: 'sro', n: 'Sales de rehidratación oral', re: 'sales de rehidratación|SRO', e: 'ok', l: 'b', p: 'Adulto y pediátrico', u: 'ent' },
+  // --- carro de paro ---
+  { k: 'adre', n: 'Adrenalina (epinefrina)', re: '(?:L-)?adrenalina|epinefrina', e: 'cp', l: 'c', pc: '1 mg/1 mL amp' },
+  { k: 'adeno', n: 'Adenosina', re: 'adenosina', e: 'cp', l: 'c', pc: '6 mg/2 mL amp' },
+  { k: 'amio', n: 'Amiodarona', re: 'amiodarona', e: 'cp', l: 'c', pc: '150 mg/3 mL amp', nota: '300 mg = 2 amp.' },
+  { k: 'atro', n: 'Atropina', re: 'atropina', e: 'cp', l: 'c', pc: '1 mg/1 mL amp', nota: 'En organofosforados pueden requerirse muchas ampollas: avisar precozmente al centro receptor.' },
+  { k: 'gluca', n: 'Gluconato de calcio', re: 'gluconato(?:\\s+de\\s+calcio)?', e: 'cp', l: 'c', pc: '10% amp' },
+  { k: 'dexa', n: 'Dexametasona', re: 'dexametasona', e: 'cp', l: 'c', pc: '4 mg/1 mL amp' },
+  { k: 'dopa', n: 'Dopamina', re: 'dopamina', e: 'cp', l: 'c', pc: '40 mg/1 mL' },
+  { k: 'feni', n: 'Fenitoína', re: 'fenitoína', e: 'cp', l: 'c', pc: '250 mg/5 mL amp' },
+  { k: 'fluma', n: 'Flumazenil', re: 'flumazenil', e: 'cp', l: 'c', pc: '0,1 mg/1 mL amp' },
+  { k: 'g30', n: 'Glucosa 30%', re: 'glucosa\\s+(?:al\\s+)?30\\s?%|SG\\s?30\\s?%', e: 'cp', l: 'c', pc: '30% amp 20 mL' },
+  { k: 'g10', n: 'Glucosa 10% (SG 10%)', re: 'SG\\s?10\\s?%|glucosa\\s+(?:al\\s+)?10\\s?%', e: 'par', l: 'c', pc: 'glucosa 30% amp 20 mL', nota: 'SG 10% no figura. Puede prepararse con glucosa 30% diluida 1:2 (1 parte de glucosa 30% + 2 partes de agua estéril).' },
+  { k: 'lanat', n: 'Lanatósido C (digitálico EV)', re: 'lanatósido(?:\\s+C)?|digoxina', e: 'par', l: 'c', pc: 'lanatósido C 0,2 mg/1 mL amp', nota: 'No figura digoxina; disponible lanatósido C en carro de paro.' },
+  { k: 'lido', n: 'Lidocaína', re: 'lidocaína', e: 'cp', l: 'c', pc: '2% 5 mL amp (100 mg)' },
+  { k: 'lora', n: 'Lorazepam', re: 'lorazepam', e: 'cp', l: 'c', pc: '4 mg/2 mL amp' },
+  { k: 'nalox', n: 'Naloxona', re: 'naloxona', e: 'cp', l: 'c', pc: '0,4 mg/1 mL amp' },
+  { k: 'ntg', n: 'Nitroglicerina', re: 'nitroglicerina|NTG', e: 'par', l: 'c', pc: '0,05 mg/1 mL (según planilla)', nota: 'Verificar concentración real de la ampolla. No figura NTG sublingual.' },
+  { k: 'propra', n: 'Propranolol EV', re: 'propranolol', e: 'cp', l: 'c', pc: '1 mg/1 mL amp' },
+  { k: 'metop', n: 'Metoprolol', re: 'metoprolol', e: 'par', l: 'c', pc: 'propranolol 1 mg/1 mL amp', nota: 'No figura metoprolol; betabloqueador EV disponible: propranolol (carro de paro).' },
+  { k: 'succi', n: 'Succinilcolina', re: 'succinilcolina', e: 'cp', l: 'c', pc: '100 mg' },
+  { k: 'vecu', n: 'Vecuronio', re: 'vecuronio', e: 'cp', l: 'c', pc: '10 mg' },
+  { k: 'rocu', n: 'Rocuronio', re: 'rocuronio', e: 'par', l: 'c', pc: 'vecuronio 10 mg', nota: 'No figura rocuronio; bloqueador no despolarizante disponible: vecuronio (carro de paro).' },
+  { k: 'tnk', n: 'Tenecteplase', re: 'tenecteplas[ae]', e: 'cp', l: 'c', pc: '50 mg' },
+  { k: 'vera', n: 'Verapamilo', re: 'verapamilo', e: 'cp', l: 'c', pc: '2,5 mg/1 mL amp' },
+  // --- no figuran en ninguno de los dos listados ---
+  { k: 'noradr', n: 'Noradrenalina', re: 'noradrenalina', e: 'no' },
+  { k: 'dobu', n: 'Dobutamina', re: 'dobutamina', e: 'no' },
+  { k: 'vaso', n: 'Vasopresina', re: 'vasopresina', e: 'no' },
+  { k: 'glucag', n: 'Glucagón', re: 'glucagón', e: 'no' },
+  { k: 'bica', n: 'Bicarbonato de sodio', re: 'bicarbonato(?:\\s+de\\s+sodio)?', e: 'no' },
+  { k: 'mg', n: 'Sulfato de magnesio', re: 'sulfato de magnesio|MgSO₄|MgSO4', e: 'no' },
+  { k: 'kcl', n: 'Cloruro de potasio', re: 'KCl|cloruro de potasio', e: 'no' },
+  { k: 'nacl3', n: 'NaCl 3% / hipertónico', re: 'NaCl\\s?3\\s?%', e: 'no' },
+  { k: 'mani', n: 'Manitol', re: 'manitol', e: 'no' },
+  { k: 'cftx', n: 'Ceftriaxona', re: 'ceftriaxona', e: 'no' },
+  { k: 'metro', n: 'Metronidazol', re: 'metronidazol', e: 'no' },
+  { k: 'txa', n: 'Ácido tranexámico', re: '(?:ácido\\s+)?tranexámico', e: 'no' },
+  { k: 'keta', n: 'Ketamina', re: 'ketamina', e: 'no' },
+  { k: 'etomi', n: 'Etomidato', re: 'etomidato', e: 'no' },
+  { k: 'propo', n: 'Propofol', re: 'propofol', e: 'no' },
+  { k: 'sugam', n: 'Sugammadex', re: 'sugammadex', e: 'no' },
+  { k: 'fenta', n: 'Fentanilo', re: 'fentanilo', e: 'no' },
+  { k: 'leve', n: 'Levetiracetam', re: 'levetiracetam', e: 'no' },
+  { k: 'valp', n: 'Ácido valproico', re: '(?:ácido\\s+)?valproico|valproato', e: 'no' },
+  { k: 'fenob', n: 'Fenobarbital', re: 'fenobarbital', e: 'no' },
+  { k: 'enox', n: 'Enoxaparina', re: 'enoxaparina', e: 'no' },
+  { k: 'hnf', n: 'Heparina no fraccionada', re: 'heparina(?:\\s+no\\s+fraccionada)?|HNF', e: 'no' },
+  { k: 'alte', n: 'Alteplase', re: 'alteplase', e: 'no', nota: 'Fibrinolítico disponible en carro de paro: tenecteplase 50 mg.' },
+  { k: 'omep', n: 'Omeprazol EV', re: 'omeprazol', e: 'no' },
+  { k: 'terli', n: 'Terlipresina', re: 'terlipresina', e: 'no' },
+  { k: 'tiami', n: 'Tiamina', re: 'tiamina', e: 'no' },
+  { k: 'prali', n: 'Pralidoxima', re: 'pralidoxima', e: 'no' },
+  { k: 'hidra', n: 'Hidralazina', re: 'hidralazina', e: 'no' },
+  { k: 'nife', n: 'Nifedipino', re: 'nifedipino', e: 'no' },
+  { k: 'espiro', n: 'Espironolactona', re: 'espironolactona', e: 'no' },
+  { k: 'atorva', n: 'Atorvastatina', re: 'atorvastatina', e: 'no' },
+  { k: 'cicl', n: 'Ciclosilicato de sodio y zirconio', re: 'ciclosilicato(?:\\s+de\\s+sodio\\s+y\\s+zirconio)?', e: 'no' },
+  { k: 'feno', n: 'Fenoterol', re: 'fenoterol', e: 'no' },
+  { k: 'prednl', n: 'Prednisolona', re: 'prednisolona', e: 'no', nota: 'Disponible prednisona (comp y suspensión 20 mg/5 mL).' }
+];
+ARS.forEach(a => { a.rx = new RegExp('(?<![\\p{L}\\p{N}])(?:' + a.re + ')(?![\\p{L}])', 'giu'); });
+const ARS_E = { ok: ['ok', 'Disponible en botiquín SAR/SUR'], cp: ['cp', 'Disponible en carro de paro'], par: ['par', 'Disponible con otra presentación o vía'], no: ['no', 'No figura en botiquín ni en carro de paro'] };
+const ARS_U = { int: 'uso interno', ent: 'entrega ambulatoria', ctrl: 'controlado' };
+const ARS_ICO = { ok: '✓', cp: '✚', par: '◐', no: '○' };
+const ARS_LUG = a => (a.l || '').split('').map(c => c === 'b' ? '<em class="lb">Botiquín</em>' : '<em class="lc">Carro de paro</em>').join('');
+let arsAbierto = false;
+
+function arsTitulo(a) {
+  const pres = [a.p && (a.l || '').includes('b') ? 'Botiquín: ' + a.p : '', a.pc ? 'Carro de paro: ' + a.pc : ''].filter(Boolean).join(' · ');
+  return `${ARS_E[a.e][1]}${pres ? ' — ' + pres : ''}${a.nota ? '. ' + a.nota : ''}`;
+}
+
+/* Marca los fármacos dentro del contenedor y devuelve los encontrados */
+function marcarFarmacos(cont) {
+  const hall = new Set();
+  const walker = document.createTreeWalker(cont, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('.fx, .arsenal, a, button, table th') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodos = []; while (walker.nextNode()) nodos.push(walker.currentNode);
+  nodos.forEach(nodo => {
+    const txt = nodo.nodeValue; const hits = [];
+    ARS.forEach(a => { a.rx.lastIndex = 0; let mm; while ((mm = a.rx.exec(txt))) hits.push({ i: mm.index, f: mm.index + mm[0].length, a }); });
+    if (!hits.length) return;
+    hits.sort((x, y) => x.i - y.i || (y.f - y.i) - (x.f - x.i));
+    const sel = []; let fin = -1; hits.forEach(h => { if (h.i >= fin) { sel.push(h); fin = h.f; } });
+    const frag = document.createDocumentFragment(); let pos = 0;
+    sel.forEach(h => {
+      if (h.i > pos) frag.appendChild(document.createTextNode(txt.slice(pos, h.i)));
+      const sp = document.createElement('span'); sp.className = 'fx fx-' + h.a.e; sp.title = arsTitulo(h.a); sp.textContent = txt.slice(h.i, h.f);
+      frag.appendChild(sp); hall.add(h.a); pos = h.f;
+    });
+    if (pos < txt.length) frag.appendChild(document.createTextNode(txt.slice(pos)));
+    nodo.parentNode.replaceChild(frag, nodo);
+  });
+  return hall;
+}
+function arsEnTexto(t) { const s = new Set(); ARS.forEach(a => { a.rx.lastIndex = 0; if (a.rx.test(t)) s.add(a); }); return s; }
+
+function aplicarArsenal(m) {
+  const cont = $('#pAlgo'); if (!cont || estado.arsenal === false) return;
+  const hall = marcarFarmacos(cont);
+  arsEnTexto(m.ficha(P(m.id)).join('\n')).forEach(a => hall.add(a));
+  if (!hall.size) return;
+  const orden = { ok: 0, cp: 1, par: 2, no: 3 };
+  const lista = [...hall].filter((a, i, arr) => arr.findIndex(b => b.k === a.k) === i).sort((a, b) => orden[a.e] - orden[b.e] || a.n.localeCompare(b.n));
+  const cuenta = e => lista.filter(a => a.e === e).length;
+  const chip = (e, cls) => cuenta(e) ? `<b class="${cls}">${ARS_ICO[e]} ${cuenta(e)}</b>` : '';
+  const pres = a => [a.p && (a.l || '').includes('b') ? a.p : '', a.pc ? 'CP: ' + a.pc : ''].filter(Boolean).join(' · ');
+  const d = document.createElement('details'); d.className = 'arsenal'; d.open = arsAbierto;
+  d.innerHTML = `<summary><span class="ars-t">💊 Arsenal SAR/SUR</span><span class="ars-c">${chip('ok', 'c-ok')}${chip('cp', 'c-cp')}${chip('par', 'c-par')}${chip('no', 'c-no')}</span></summary>
+    <ul>${lista.map(a => `<li class="ars-${a.e}"><i>${ARS_ICO[a.e]}</i><div><b>${a.n}</b>${pres(a) ? ` <span>${pres(a)}</span>` : ''} ${ARS_LUG(a)}${a.u ? `<em>${ARS_U[a.u]}</em>` : ''}${a.nota ? `<small>${a.nota}</small>` : ''}</div></li>`).join('')}</ul>
+    <p class="nota">Botiquín SAR/SUR y planilla de carro de paro (${ARSENAL_FECHA}). <span class="fx fx-ok">verde</span> botiquín · <span class="fx fx-cp">azul</span> carro de paro · <span class="fx fx-par">ámbar</span> otra presentación o vía · <span class="fx fx-no">gris</span> no figura en ninguno.</p>`;
+  d.addEventListener('toggle', () => { arsAbierto = d.open; });
+  cont.prepend(d);
+}
+function arsDe(nombre) { const a = ARS.find(x => { x.rx.lastIndex = 0; return x.rx.test(nombre); }); return a || null; }
+
+/* =========================================================
+   Novedades: ventana emergente al iniciar cada versión nueva
+   (agregar una entrada al inicio de CAMBIOS en cada actualización)
+   ========================================================= */
+const CAMBIOS = [
+  { v: '1.0.2', f: '10-12-2026', items: [
+    'Carro de paro incorporado: cada algoritmo distingue los fármacos del <b>botiquín SAR/SUR</b> (verde) y del <b>carro de paro</b> (azul).',
+    'Equivalencias locales: vecuronio cuando no hay rocuronio, propranolol EV en vez de metoprolol, lanatósido C en vez de digoxina, glucosa 30% para preparar SG 10%.',
+    'Esta ventana de novedades aparecerá con cada actualización (también en Menú > Novedades).'] },
+  { v: '1.0.1', f: '10-12-2026', items: [
+    'Disponibilidad del botiquín SAR/SUR marcada en cada algoritmo, con presentaciones y equivalencias en comprimidos.',
+    'Aviso: amoxicilina/clavulánico solo 500/125 mg.'] },
+  { v: '1.0', f: '08-12-2026', items: ['Primera versión de producción: 40 algoritmos, asistente de paro, infusiones, ISBAR, modo pediátrico y app instalable.'] }
+];
+function hojaNovedades(soloActual) {
+  const lista = soloActual ? CAMBIOS.slice(0, 1) : CAMBIOS;
+  hoja(soloActual ? `Novedades de la versión ${VERSION}` : 'Novedades', lista.map(c => `<div class="nov"><div class="nov-v"><b>Versión ${c.v}</b><span>${c.f}</span></div><ul>${c.items.map(i => `<li>${i}</li>`).join('')}</ul></div>`).join('') +
+    `<button class="btn pri nov-ok" id="novOk">Entendido</button>${soloActual ? '<p class="nota" style="text-align:center"><a href="#" id="novTodas">Ver versiones anteriores</a></p>' : ''}`, d => {
+    d.querySelector('#novOk').addEventListener('click', cerrarHoja);
+    const t = d.querySelector('#novTodas'); if (t) t.addEventListener('click', e => { e.preventDefault(); hojaNovedades(false); });
+  });
+  store.set('visto', VERSION);
+}
+function mostrarNovedadesSiCorresponde() {
+  if (store.get('visto', '') === VERSION) return;
+  const sp = $('#splash');
+  setTimeout(() => hojaNovedades(true), sp ? 1250 : 300);
+}
+
 function ruta() {
   const h = location.hash.replace(/^#\/?/, '').split('/');
   cerrarHoja();
@@ -2577,7 +2807,7 @@ function refrescar() {
   if (!m) return;
   if (h[2] === 'isbar') { $('#txt').value = textoIsbar(m, isbarVals[m.id]); return; }
   if (h[2] === 'ficha') { $('#txt').value = textoFicha(m); document.querySelector('.ficha-wrap .mod-head p b').textContent = estado.peso + ' kg'; }
-  else $('#pAlgo').innerHTML = htmlAlgo(m);
+  else { $('#pAlgo').innerHTML = htmlAlgo(m); aplicarArsenal(m); }
 }
 document.body.classList.toggle('modo-ped', estado.modo === 'ped');
 aplicarTema();
@@ -2588,6 +2818,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarHoja()
 window.addEventListener('hashchange', ruta);
 ruta();
 registrarSW();
+mostrarNovedadesSiCorresponde();
 (function () {
   const sp = $('#splash');
   const esInicio = !location.hash || location.hash === '#/' || location.hash === '#';

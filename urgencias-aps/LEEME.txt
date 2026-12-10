@@ -1,6 +1,6 @@
-URGENCIAS APS - versión 1.0
+URGENCIAS APS - versión 1.0.2
 Algoritmos de urgencia en atención primaria · Salud Constitución (DESAM Constitución)
-Fecha de publicación: 08-12-2026
+Fecha de publicación: 10-12-2026 (versión 1.0: 08-12-2026)
 =====================================================================================
 
 1. CONTENIDO DEL PAQUETE
@@ -13,7 +13,7 @@ Fecha de publicación: 08-12-2026
    apple-touch-icon.png    Ícono para iPhone/iPad
    favicon-32.png          Ícono de la pestaña del navegador
    LEEME.txt               Este documento
-   NOTAS-DE-VERSION.txt    Contenido y alcance de la versión 1.0
+   NOTAS-DE-VERSION.txt    Contenido y cambios de cada versión
 
 2. PUBLICACIÓN EN GITHUB PAGES
    a) Suba los 8 archivos de la app (todos menos los .txt, aunque pueden subirse también)
@@ -34,21 +34,33 @@ Fecha de publicación: 08-12-2026
      automáticamente la próxima vez que se abra con internet.
    - Si modifica íconos o sw.js: cambie VERSION en sw.js (por ejemplo '1.0.1'). Los usuarios
      verán el aviso "Nueva versión disponible · Actualizar".
+   - Novedades: cada versión nueva muestra una ventana con los cambios al abrir la app
+     (una vez por dispositivo). Al publicar, agregue una entrada al inicio de la lista
+     CAMBIOS dentro de index.html y suba VERSION. Historial completo: Menú > Novedades.
    - Numeración sugerida: 1.0.x correcciones; 1.x nuevos algoritmos o herramientas;
      2.0 cambios mayores de estructura. Actualice también VERSION y FECHA_REV en index.html
      (se muestran en el pie del menú y en los reportes de error).
 
-5. REPORTE DE ERRORES
+5. ARSENAL SAR/SUR Y CARRO DE PARO
+   Cada algoritmo marca los fármacos según el botiquín SAR/SUR y la planilla de
+   revisión trimestral del carro de paro:
+   verde = botiquín SAR/SUR · azul = carro de paro · ámbar = otra presentación o vía
+   (con la equivalencia disponible) · gris = no figura en ninguno de los dos listados.
+   El panel "Arsenal SAR/SUR" de cada algoritmo detalla presentaciones y equivalencias.
+   La marca puede desactivarse en Menú > Arsenal SAR/SUR y carro de paro.
+   Para actualizar el listado: editar la tabla ARS dentro de index.html y subir el archivo.
+
+6. REPORTE DE ERRORES
    Menú > "Reportar un error", o el enlace al pie de las fuentes de cada algoritmo.
    Abre un correo a sebastianchamorrofaundez@gmail.com con el algoritmo, el modo
    (adulto/pediátrico), la versión y la fecha ya completados.
 
-6. PRIVACIDAD
+7. PRIVACIDAD
    La app no tiene servidor, cuentas ni registro de uso. En el dispositivo solo guarda
    preferencias (peso, modo adulto/pediátrico, tema, vista). Los datos ingresados en
    escalas, ISBAR y asistente de paro no se guardan de forma permanente: el registro del
    paro se borra al cerrar la pestaña o la app.
 
-7. RESPONSABILIDAD CLÍNICA
+8. RESPONSABILIDAD CLÍNICA
    Herramienta de apoyo. No reemplaza el juicio clínico ni los protocolos locales.
    Verifique siempre el peso, las presentaciones y el arsenal disponible en su centro.

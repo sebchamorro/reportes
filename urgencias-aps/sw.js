@@ -1,7 +1,7 @@
-/* Service worker · Urgencias APS v1.0 · Salud Constitución
+/* Service worker · Urgencias APS v1.0.2 · Salud Constitución
    Al publicar cambios basta con subir index.html (se sirve "red primero").
    Cambie VERSION solo si modifica íconos o este archivo. */
-const VERSION = '1.0.0';
+const VERSION = '1.0.2';
 const CACHE = 'urgencias-aps-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png'];
 
