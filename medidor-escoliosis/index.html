@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medidor Ángulo de Cobb — GES Escoliosis</title>
+<meta name="claude:search" content="Herramienta clínica para medir el ángulo de Cobb sobre una radiografía de columna cargada por el usuario, marcando los platillos de las vértebras límite de hasta tres curvas. Incluye lupa, ajuste de brillo y contraste, exportación de la imagen anotada y un módulo de conducta que sugiere observación, derivación, corsé o evaluación quirúrgica según madurez esquelética, etiología y signos de alarma. Interfaz oscura tipo visor radiológico, similar a un goniómetro digital o visor PACS.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/dist/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;min-width:0}
+:root{
+  color-scheme:dark;
+  --bg:#020508;--surf:#07101e;--panel:#0b1422;--card:#070f1c;
+  --b1:#162b44;--b2:#1c3456;--text:#cde0f5;--muted:#5a7a9a;--dim:#253c55;
+  --cyan:#00c8f0;--amber:#ffaa00;--gline:#00e676;
+  --c1:#ff5757;--c2:#ffd740;--c3:#b388ff;
+  --ok:#43a047;--ok-bg:rgba(67,160,71,.14);--ok-tx:#66bb6a;
+  --wa:#fb8c00;--wa-bg:rgba(251,140,0,.14);--wa-tx:#ffa726;
+  --bad:#f44336;--bad-bg:rgba(244,67,54,.14);--bad-tx:#ef5350;
+  --info-bg:rgba(0,200,240,.10);
+  --mono:'Courier New',monospace;--sans:'Inter','Segoe UI',system-ui,sans-serif;
+  --r-md:8px;--r-lg:12px;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);font-size:13px;background:var(--bg);color:var(--text);display:grid;grid-template-rows:44px 1fr}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,select,input{font-family:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+a{color:var(--cyan)}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--surf);border-bottom:1px solid var(--b1);padding:0 18px;display:flex;align-items:center;gap:12px;overflow:hidden}
+.htag{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);white-space:nowrap}
+.hdiv{width:1px;height:18px;background:var(--b2);flex-shrink:0}
+.htit{font-size:14px;font-weight:500;color:var(--text);white-space:nowrap}
+.hbadge{margin-left:auto;font-size:10px;color:var(--muted);background:var(--card);border:1px solid var(--b1);padding:2px 9px;border-radius:4px;white-space:nowrap}
+@media(max-width:900px){.hbadge{display:none}}
+@media(max-width:560px){.htag,.hdiv{display:none}}
+</style>
+<header>
+  <span class="htag">Creado por Sebastián Chamorro, MD, MPH</span>
+  <div class="hdiv"></div>
+  <span class="htit">Medidor Ángulo de Cobb</span>
+  <span class="hbadge">GPC GES N°10 Escoliosis &lt; 25 años (2019) · SOSORT 2016 · BrAIST</span>
+</header>
+
+<style>
+.ws{display:grid;grid-template-columns:minmax(0,1fr) 340px;overflow:hidden}
+#cw{position:relative;background:#010306;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none}
+#dz{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:20px}
+#dz i{font-size:44px;color:#1a3a58}
+#dz p{color:#3a5a78;font-size:14px;line-height:1.5}
+#dz small{color:#2c4a66;font-size:11px}
+.dzbtn{background:var(--card);border:1px solid var(--b2);color:var(--cyan);font-size:13px;padding:8px 20px;border-radius:6px;cursor:pointer;transition:background .15s}
+.dzbtn:hover{background:#0d1e35}
+#cw.over{outline:2px dashed var(--cyan);outline-offset:-8px}
+#rx{display:none;transform-origin:center center;flex-shrink:0}
+#cbar{display:none;position:absolute;top:9px;left:50%;transform:translateX(-50%);background:rgba(0,2,12,.88);border:.5px solid #1a3354;border-radius:5px;padding:4px 13px;font-size:11px;color:#9dc0e0;white-space:nowrap;pointer-events:none;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis}
+#cbg{display:none;position:absolute;bottom:10px;right:10px;flex-direction:column;gap:4px}
+.cbtn{background:rgba(9,18,36,.9);border:1px solid var(--b1);color:var(--text);font-size:11px;padding:5px 10px;border-radius:5px;cursor:pointer;min-width:104px;text-align:center;transition:background .15s}
+.cbtn:hover{background:rgba(18,38,68,.95)}
+.cbtn.red{color:var(--bad)}.cbtn.grn{color:var(--ok-tx)}
+#lp{display:none;position:absolute;top:44px;left:10px;width:150px;height:150px;border:1px solid var(--b2);border-radius:8px;background:#000;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.6)}
+#zinfo{display:none;position:absolute;bottom:10px;left:10px;font-size:10px;color:var(--muted);background:rgba(0,2,12,.8);border:1px solid var(--b1);border-radius:4px;padding:2px 8px;pointer-events:none;font-family:var(--mono)}
+</style>
+<div class="ws">
+  <div id="cw">
+    <div id="dz">
+      <i class="ti ti-bone" aria-hidden="true"></i>
+      <p>Arrastra aquí la Rx de columna total de pie (AP/PA)<br>pega desde el portapapeles o carga una imagen</p>
+      <button class="dzbtn" id="bload"><i class="ti ti-upload" aria-hidden="true"></i> Cargar imagen</button>
+      <button class="dzbtn" id="bex1" style="color:var(--muted)"><i class="ti ti-help" aria-hidden="true"></i> Ver ejemplo de colocación de puntos</button>
+      <small>La imagen se procesa solo en tu navegador; no se sube a ningún servidor.</small>
+    </div>
+    <canvas id="rx"></canvas>
+    <canvas id="lp" width="300" height="300"></canvas>
+    <div id="cbar"></div>
+    <div id="zinfo"></div>
+    <div id="cbg">
+      <button class="cbtn" id="bzi"><i class="ti ti-zoom-in" aria-hidden="true"></i> Zoom +</button>
+      <button class="cbtn" id="bzo"><i class="ti ti-zoom-out" aria-hidden="true"></i> Zoom −</button>
+      <button class="cbtn" id="bfit">Ajustar vista</button>
+      <button class="cbtn" id="bundo">↩ Deshacer</button>
+      <button class="cbtn grn" id="bexp"><i class="ti ti-download" aria-hidden="true"></i> Exportar PNG</button>
+      <button class="cbtn" id="bnew"><i class="ti ti-photo" aria-hidden="true"></i> Otra imagen</button>
+      <button class="cbtn" id="bex3"><i class="ti ti-help" aria-hidden="true"></i> Ver ejemplo</button>
+      <button class="cbtn red" id="breset">✕ Reiniciar puntos</button>
+    </div>
+  </div>
+
+<style>
+aside{background:var(--panel);border-left:1px solid var(--b1);display:flex;flex-direction:column;overflow:hidden}
+.ss{padding:11px 14px;border-bottom:1px solid var(--b1)}
+.ss.grow{flex:1;overflow-y:auto;border-bottom:0}
+.slbl{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:12px 0 7px}
+.slbl:first-child{margin-top:0}
+.tabs{display:flex;border-bottom:1px solid var(--b1);background:var(--surf)}
+.tab{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font-size:11.5px;padding:9px 4px;cursor:pointer}
+.tab.on{color:var(--cyan);border-bottom-color:var(--cyan)}
+.tab:hover{color:var(--text)}
+.pane{display:none}.pane.on{display:block}
+.stp{display:flex;align-items:flex-start;gap:8px;padding:5px 0;transition:opacity .2s}
+.sn{width:19px;height:19px;border-radius:50%;border:1.5px solid var(--muted);font-size:10px;font-family:var(--mono);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--muted)}
+.sm{font-size:12px;color:var(--text);line-height:1.3}
+.sb{font-size:10px;color:var(--muted);margin-top:1px}
+.stp.active .sn{border-color:#1976d2;color:#64b5f6;background:rgba(25,118,210,.13)}
+.stp.done .sn{border-color:var(--ok);color:var(--ok-tx);background:var(--ok-bg)}
+.rc{background:var(--card);border:1px solid var(--b1);border-radius:var(--r-md);padding:10px 12px;margin-bottom:8px;cursor:pointer;position:relative}
+.rc.act{border-color:var(--b2);box-shadow:inset 3px 0 0 var(--cc)}
+.rl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--cc)}
+.rv{font-size:28px;font-weight:500;font-family:var(--mono);color:var(--dim);line-height:1;margin-bottom:5px}
+.rv small{font-size:12px;color:var(--muted);margin-left:6px}
+.ri{font-size:10px;font-weight:600;padding:2px 7px;border-radius:3px;background:var(--b1);color:var(--muted);display:inline-block;margin-right:4px}
+.ri.ok{background:var(--ok-bg);color:var(--ok-tx)}.ri.wa{background:var(--wa-bg);color:var(--wa-tx)}.ri.bad{background:var(--bad-bg);color:var(--bad-tx)}.ri.inf{background:var(--info-bg);color:var(--cyan)}
+.rmeta{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5}
+.rrow{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:5px;margin-top:8px}
+.rdel{position:absolute;top:8px;right:8px;background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 4px}
+.rdel:hover{color:var(--bad)}
+.addc{width:100%;background:transparent;border:1px dashed var(--b2);color:var(--cyan);border-radius:var(--r-md);padding:7px;font-size:12px;cursor:pointer}
+.addc:disabled{opacity:.35;cursor:default}
+.legend{font-size:10px;color:var(--muted);margin:10px 0;display:flex;flex-direction:column;gap:5px}
+.lr{display:flex;align-items:center;gap:7px}
+.ll{width:20px;height:2px;flex-shrink:0;border-radius:1px}
+.refb{background:var(--card);border:1px solid var(--b1);border-radius:var(--r-md);padding:10px 12px;font-size:10.5px;color:var(--muted);line-height:1.65;margin-bottom:8px}
+.refb b{color:var(--text)}
+.refb ul{padding-left:15px}
+.refb a{font-size:10px}
+details.refb summary{cursor:pointer;color:var(--text);font-weight:600;font-size:11px}
+details.refb[open] summary{margin-bottom:6px}
+.disc{padding:7px 14px;border-top:1px solid var(--b1);font-size:9.5px;color:var(--dim);line-height:1.4}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.fg .full{grid-column:1/-1}
+.fl{display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--muted)}
+.fl input,.fl select,.rrow input,.rrow select{background:var(--card);border:1px solid var(--b1);color:var(--text);font-size:12px;padding:5px 7px;border-radius:5px;width:100%}
+.fl input:focus,.fl select:focus{border-color:var(--b2)}
+.rng{display:grid;grid-template-columns:62px 1fr 34px;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);margin-bottom:4px}
+.rng input{accent-color:var(--cyan);width:100%}
+.rng span:last-child{font-family:var(--mono);text-align:right}
+.chk{display:flex;gap:7px;align-items:flex-start;font-size:11px;color:var(--text);padding:3px 0;line-height:1.35;cursor:pointer}
+.chk input{margin-top:2px;accent-color:var(--bad)}
+.verd{border-radius:var(--r-md);padding:11px 12px;margin-bottom:8px;border:1px solid var(--b1);background:var(--card)}
+.verd.ok{background:var(--ok-bg);border-color:rgba(67,160,71,.35)}
+.verd.wa{background:var(--wa-bg);border-color:rgba(251,140,0,.35)}
+.verd.bad{background:var(--bad-bg);border-color:rgba(244,67,54,.35)}
+.verd h3{font-size:13px;font-weight:600;line-height:1.3;margin-bottom:4px}
+.verd.ok h3{color:var(--ok-tx)}.verd.wa h3{color:var(--wa-tx)}.verd.bad h3{color:var(--bad-tx)}
+.verd p{font-size:10.5px;color:var(--muted);line-height:1.5}
+.alist{list-style:none;display:flex;flex-direction:column;gap:6px}
+.alist li{font-size:11px;line-height:1.45;padding-left:14px;position:relative;color:var(--text)}
+.alist li::before{content:'›';position:absolute;left:2px;color:var(--cyan);font-weight:700}
+.alist li small{display:block;color:var(--muted);font-size:10px}
+.alist.rf li::before{content:'!';color:var(--bad-tx)}
+.risk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:6px}
+.risk div{background:var(--bg);border:1px solid var(--b1);border-radius:5px;padding:5px 7px;font-size:10px;color:var(--muted)}
+.risk div.hit{border-color:var(--amber);color:var(--text)}
+.risk b{display:block;font-family:var(--mono);font-size:14px;color:var(--text)}
+.btnw{width:100%;background:var(--card);border:1px solid var(--b2);color:var(--cyan);font-size:12px;padding:8px;border-radius:6px;cursor:pointer;margin-top:4px}
+.btnw:hover{background:#0d1e35}
+.tbl{width:100%;border-collapse:collapse;font-size:10px;margin-top:4px}
+.tbl th,.tbl td{border-bottom:1px solid var(--b1);padding:4px 3px;text-align:left;vertical-align:top}
+.tbl th{color:var(--muted);font-weight:600}
+.tbl td{color:var(--text)}
+.gesg{font-size:9px;font-weight:700;color:var(--cyan);background:var(--info-bg);padding:1px 5px;border-radius:3px;white-space:nowrap}
+@media(max-width:760px){
+  html,body{overflow:auto;height:auto}
+  body{grid-template-rows:44px auto}
+  .ws{grid-template-columns:1fr;overflow:visible}
+  #cw{height:62vh}
+  #cbg{flex-direction:row;flex-wrap:wrap;left:8px;right:8px;bottom:8px;justify-content:center}
+  .cbtn{min-width:0;padding:6px 8px}
+  #zinfo{display:none!important}
+  #lp{width:110px;height:110px}
+  aside{border-left:0;border-top:1px solid var(--b1);overflow:visible}
+  .ss.grow{overflow:visible}
+  .fl input,.fl select,.rrow input,.rrow select{font-size:16px}
+}
+</style>
+  <aside>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-t="med" role="tab">Medición</button>
+      <button class="tab" data-t="cl" role="tab">Conducta</button>
+      <button class="tab" data-t="ev" role="tab">Evidencia</button>
+    </div>
+
+    <div class="ss grow">
+      <!-- ───── Medición ───── -->
+      <div class="pane on" id="t-med">
+        <div class="slbl">Curvas medidas</div>
+        <div id="clist"></div>
+        <button class="addc" id="badd"><i class="ti ti-plus" aria-hidden="true"></i> Agregar curva (secundaria / compensatoria)</button>
+
+        <div class="slbl" id="stlbl">Pasos — curva 1</div>
+        <div id="steps"></div>
+
+        <div class="legend">
+          <div class="lr"><div class="ll" style="background:var(--c1)"></div>Platillos de vértebras límite (color de la curva)</div>
+          <div class="lr"><div class="ll" style="background:repeating-linear-gradient(90deg,var(--gline) 0 4px,transparent 4px 8px)"></div>Perpendiculares (construcción de Cobb)</div>
+          <div class="lr"><div class="ll" style="background:rgba(255,255,255,.6)"></div>Arco del ángulo</div>
+        </div>
+
+        <div class="slbl">Imagen</div>
+        <div class="rng"><span>Brillo</span><input type="range" id="iBr" min="40" max="200" value="100"><span id="vBr">100</span></div>
+        <div class="rng"><span>Contraste</span><input type="range" id="iCo" min="40" max="250" value="100"><span id="vCo">100</span></div>
+        <label class="chk" style="margin-bottom:6px"><input type="checkbox" id="iInv"> Invertir escala de grises</label>
+        <div class="fl" style="margin-bottom:10px">Lado DERECHO del paciente en la imagen
+          <select id="iOri">
+            <option value="L">A la izquierda de la imagen (AP convencional)</option>
+            <option value="R">A la derecha de la imagen (PA / vista posterior)</option>
+          </select>
+        </div>
+
+        <details class="refb" open>
+          <summary>Cómo medir correctamente</summary>
+          <div class="exth" id="exThumb" role="button" tabindex="0" aria-label="Ver esquema de ejemplo ampliado"></div>
+          <button class="btnw" id="bex2" style="margin:2px 0 8px"><i class="ti ti-zoom-in" aria-hidden="true"></i> Ver esquema ampliado</button>
+          <ul>
+            <li>Usa Rx de <b>columna total de pie</b>, AP o PA, con crestas ilíacas visibles (para Risser).</li>
+            <li>Vértebras límite: las <b>más inclinadas</b> en los extremos de la curva (sobre y bajo el ápice).</li>
+            <li>Marca 2 puntos sobre el <b>platillo superior</b> de la vértebra límite superior y 2 sobre el <b>platillo inferior</b> de la vértebra límite inferior. Si el platillo no se ve, usa el borde de los pedículos.</li>
+            <li>Arrastra cualquier punto para corregirlo. Usa la lupa y el zoom (rueda del mouse); arrastra el fondo para desplazar.</li>
+            <li>Registra los niveles (p. ej. T5–T12) y usa las mismas vértebras en los controles: la variabilidad esperada es de ±5°, por lo que solo un cambio ≥5° se considera progresión.</li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- ───── Conducta ───── -->
+      <div class="pane" id="t-cl">
+        <div class="slbl">Datos del paciente</div>
+        <div class="fg">
+          <label class="fl">Edad (años)<input type="number" id="fAge" min="0" max="40" step="0.5" inputmode="decimal"></label>
+          <label class="fl">Sexo
+            <select id="fSex"><option value="">—</option><option value="F">Femenino</option><option value="M">Masculino</option></select></label>
+          <label class="fl">Risser
+            <select id="fRis"><option value="">No evaluado</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          <label class="fl" id="wMen">Menarquia
+            <select id="fMen"><option value="">—</option><option value="pre">Premenárquica</option><option value="lt1">Post &lt; 1 año</option><option value="1to2">Post 1–2 años</option><option value="ge2">Post ≥ 2 años</option></select></label>
+          <label class="fl full">Etiología presunta
+            <select id="fEt"><option value="idio">Idiopática</option><option value="nm">Neuromuscular</option><option value="cong">Congénita (malformación vertebral)</option><option value="otra">Sindrómica / otra secundaria</option></select></label>
+          <label class="fl">Cobb previo (°)<input type="number" id="fPrev" min="0" max="150" step="0.5" inputmode="decimal"></label>
+          <label class="fl">Meses desde Rx previa<input type="number" id="fMon" min="0" max="120" step="1" inputmode="numeric"></label>
+          <label class="fl">ATR escoliómetro (°)<input type="number" id="fAtr" min="0" max="40" step="0.5" inputmode="decimal"></label>
+          <label class="fl">Cobb manual (°)<input type="number" id="fMan" min="0" max="150" step="0.5" inputmode="decimal" placeholder="si no mides"></label>
+        </div>
+
+        <div class="slbl">Signos de alarma clínicos</div>
+        <div id="rflist"></div>
+
+        <div class="slbl">Conducta sugerida</div>
+        <div id="out"></div>
+        <button class="btnw" id="bcopy"><i class="ti ti-clipboard-text" aria-hidden="true"></i> Copiar informe para interconsulta</button>
+      </div>
+
+      <!-- ───── Evidencia ───── -->
+      <div class="pane" id="t-ev">
+        <div class="refb">
+          <b>GPC GES N°10 · Tratamiento quirúrgico de escoliosis en &lt; 25 años (MINSAL 2019)</b>
+          <table class="tbl">
+            <tr><th>Recomendación</th><th>Fuerza</th></tr>
+            <tr><td>Tamizaje con test de Adams en 10–14 años</td><td><span class="gesg">Cond · MB</span></td></tr>
+            <tr><td>Corsé en idiopática 20–40° con inmadurez esquelética</td><td><span class="gesg">Cond · MB</span></td></tr>
+            <tr><td>Corsé en no idiopática 20–40°, inmadura y flexible (no en osteogénesis imperfecta)</td><td><span class="gesg">Cond · MB</span></td></tr>
+            <tr><td>Corsé en neuromuscular &lt;10 años 20–40°, y en NM flexible &gt;40° con potencial de crecimiento</td><td><span class="gesg">Cond · MB</span></td></tr>
+            <tr><td>Cirugía en idiopática 40–44° con madurez esquelética (decisión compartida)</td><td><span class="gesg">Cond · MB</span></td></tr>
+            <tr><td>RM de columna en estudio prequirúrgico, aun sin hallazgos neurológicos</td><td><span class="gesg">Cond · MB</span></td></tr>
+            <tr><td>TC 3D prequirúrgica si la morfología no se aprecia en Rx</td><td><span class="gesg">Cond · MB</span></td></tr>
+            <tr><td>Kinesioterapia motora post-cirugía</td><td><span class="gesg">Cond · MB</span></td></tr>
+            <tr><td>Evaluación cardiopulmonar preoperatoria (NM, &gt;70°, disnea, dorso plano)</td><td><span class="gesg">BPC</span></td></tr>
+          </table>
+          <p style="margin-top:6px">Vigentes de la guía 2010: diagnóstico presuntivo con Adams; confirmación con Rx de columna total de pie AP y lateral; toda curva &gt;10° es patológica y se controla hasta el término de la pubertad.<br>Cond = condicional · MB = certeza muy baja · BPC = buena práctica clínica.</p>
+          <a href="https://diprece.minsal.cl/garantias-explicitas-en-salud-auge-o-ges/tratamiento-quirurgico-de-escoliosis-en-personas-menores-de-25-anos/recomendaciones-grade/">Recomendaciones GRADE — DIPRECE</a>
+        </div>
+
+        <div class="refb">
+          <b>Garantías GES N°10</b>
+          <ul>
+            <li><b>Acceso:</b> beneficiarios &lt; 25 años con confirmación diagnóstica e <b>indicación quirúrgica</b>.</li>
+            <li><b>Oportunidad:</b> tratamiento dentro de <b>270 días</b> desde la confirmación; primer control ≤ 10 días post alta.</li>
+            <li>La garantía cubre la <b>cirugía</b>; observación y corsé se recomiendan en la guía pero no son garantía GES.</li>
+            <li>Criterios de inclusión NTMA históricos (2010): &lt;15 años curva &gt;40°; 15–19 años &gt;40° inmaduro que progresa pese a corsé, &gt;50° maduro, &gt;40° varones &lt;16; 20–24 años &gt;50° con progresión.</li>
+          </ul>
+          <a href="https://www.superdesalud.gob.cl/orientacion-en-salud/tratamiento-quirurgico-de-escoliosis-en-personas-menores-de-25-anos/">Superintendencia de Salud — Problema 10</a>
+        </div>
+
+        <div class="refb">
+          <b>BrAIST (Weinstein, NEJM 2013)</b> — 242 pacientes 10–15 años, Cobb 20–40°, Risser 0–2. Éxito (no llegar a ≥50° al madurar): <b>72% corsé vs 48% observación</b>; en el brazo aleatorizado 75% vs 42% (NNT ≈ 3–4). Corsé TLSO indicado ≥18 h/día; el beneficio aumenta con las horas de uso real.
+          <br><a href="https://pubmed.ncbi.nlm.nih.gov/24047455/">PubMed 24047455</a>
+        </div>
+
+        <div class="refb">
+          <b>Riesgo de progresión — Lonstein & Carlson (JBJS 1984)</b>, 727 curvas no tratadas de 5–29°:
+          <table class="tbl">
+            <tr><th>Cobb</th><th>Risser 0–1</th><th>Risser 2–4</th></tr>
+            <tr><td>5–19°</td><td>22%</td><td>1,6%</td></tr>
+            <tr><td>20–29°</td><td>68%</td><td>23%</td></tr>
+          </table>
+          <p style="margin-top:4px">Curvas &lt;30° al término del crecimiento rara vez progresan; 30–50° progresan 10–15° a lo largo de la vida; &gt;50° ≈ 1–2°/año.</p>
+          <a href="https://pubmed.ncbi.nlm.nih.gov/6480635/">PubMed 6480635</a>
+        </div>
+
+        <div class="refb">
+          <b>SOSORT 2016</b> (tratamiento conservador en crecimiento): observación en curvas leves, ejercicios específicos (PSSE) desde ~15°, corsé desde 20–25° en inmaduros; objetivo primario mantener la curva &lt;30° y evitar los 45–50° (umbral quirúrgico).
+          <br><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5795289/">Negrini et al., Scoliosis Spinal Disord 2018</a>
+        </div>
+
+        <div class="refb">
+          <b>Medición y tamizaje</b>
+          <ul>
+            <li>Error de medición del Cobb ≈ 3–5° intra e interobservador; progresión = cambio ≥ 5° con las mismas vértebras límite.</li>
+            <li>Escoliómetro: ATR ≥ 7° ≈ 20° de Cobb; umbral habitual de derivación/radiografía.</li>
+            <li>USPSTF 2018: evidencia insuficiente para tamizaje en asintomáticos de 10–18 años (declaración I); la GPC chilena sí sugiere Adams 10–14 años.</li>
+            <li>Derivación general: inmaduros con Cobb &gt;20° o maduros con &gt;40°; antes si hay signos de alarma o progresión.</li>
+          </ul>
+          <a href="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/adolescent-idiopathic-scoliosis-screening">USPSTF</a> · <a href="https://www.aafp.org/pubs/afp/issues/2001/0701/p32.html">AAFP — derivación desde tamizaje</a>
+        </div>
+
+        <div class="refb">
+          <b>Signos de alarma → sospechar etiología no idiopática</b>
+          <ul>
+            <li>Curva torácica izquierda, curva corta/angulada, cifosis asociada</li>
+            <li>Dolor intenso o nocturno; cefalea o dolor cervical con esfuerzo</li>
+            <li>Alteraciones neurológicas, reflejos abdominales asimétricos, pie cavo</li>
+            <li>Inicio antes de los 10 años, progresión rápida</li>
+            <li>Manchas café con leche, estigmas cutáneos lumbosacros, rasgos sindrómicos</li>
+          </ul>
+          Ante estos signos: derivación prioritaria y RM de neuroeje.
+        </div>
+      </div>
+    </div>
+
+    <div class="disc">
+      Herramienta de apoyo clínico. No reemplaza el criterio clínico ni el informe radiológico. Las sugerencias combinan la GPC GES 2019 con evidencia internacional; la indicación de corsé o cirugía es del especialista.
+    </div>
+  </aside>
+</div>
+
+<style>
+#modal{display:none;position:fixed;inset:0;background:rgba(0,2,8,.82);z-index:50;align-items:center;justify-content:center;padding:20px}
+#modal.on{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--b2);border-radius:var(--r-lg);padding:14px;max-width:min(860px,96vw);max-height:92vh;display:flex;flex-direction:column;gap:10px}
+.mbox p{font-size:12px;color:var(--muted)}
+.mbox img{max-width:100%;max-height:70vh;object-fit:contain;border-radius:6px}
+.mbox svg{display:block;width:min(680px,88vw);height:auto;max-height:76vh}
+#mbody{overflow:auto}
+.exth{background:#0a0f16;border:1px solid var(--b1);border-radius:6px;margin:4px 0 6px;cursor:zoom-in;overflow:hidden}
+.exth svg{display:block;height:340px;width:auto;margin:0 auto;overflow:hidden}
+.mbox textarea{width:min(640px,88vw);height:50vh;background:var(--card);color:var(--text);border:1px solid var(--b1);border-radius:6px;padding:8px;font:12px/1.5 var(--mono)}
+.mbox .dzbtn{align-self:flex-end}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--surf);border:1px solid var(--b2);color:var(--text);font-size:12px;padding:7px 14px;border-radius:6px;display:none;z-index:60}
+</style>
+<div id="modal"><div class="mbox"><p id="mtx"></p><div id="mbody"></div><button class="dzbtn" id="mclose">Cerrar</button></div></div>
+<div id="toast"></div>
+<input type="file" id="fin" accept="image/*" style="display:none">
+
+<script>
+{
+// ── Estado ────────────────────────────────────────────────────
+const COLS = ['#ff5757', '#ffd740', '#b388ff'];
+const NAMES = ['Curva 1 (mayor)', 'Curva 2', 'Curva 3'];
+const S = {
+  img: null,
+  t: { s: 1, x: 0, y: 0 },
+  curves: [],
+  ac: 0,
+  adj: { br: 100, co: 100, inv: false },
+  ori: 'L'
+};
+const $ = id => document.getElementById(id);
+const cv = $('rx'), ctx = cv.getContext('2d');
+const cw = $('cw'), lp = $('lp'), lctx = lp.getContext('2d');
+let ghost = null, raf = false, drag = null, dl = null;
+
+function newCurve(i) {
+  return { pts: [], region: i === 0 ? 'tor' : (i === 1 ? 'lum' : 'tor'), sup: '', inf: '' };
+}
+S.curves.push(newCurve(0));
+
+// ── Carga ─────────────────────────────────────────────────────
+$('bload').onclick = () => $('fin').click();
+$('bnew').onclick = () => $('fin').click();
+$('fin').addEventListener('change', e => {
+  if (e.target.files[0]) loadImg(e.target.files[0]);
+  e.target.value = '';
+});
+cw.addEventListener('dragover', e => { e.preventDefault(); cw.classList.add('over'); });
+cw.addEventListener('dragleave', () => cw.classList.remove('over'));
+cw.addEventListener('drop', e => {
+  e.preventDefault(); cw.classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) loadImg(f);
+});
+document.addEventListener('paste', e => {
+  const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  if (it) loadImg(it.getAsFile());
+});
+
+function loadImg(file) {
+  const rd = new FileReader();
+  rd.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const hadImg = !!S.img;
+      S.img = img;
+      resetAdjCache();
+      const MAX = 2400, sc = Math.min(1, MAX / Math.max(img.width, img.height));
+      cv.width = Math.round(img.width * sc);
+      cv.height = Math.round(img.height * sc);
+      $('dz').style.display = 'none';
+      if (hadImg) { S.curves = [newCurve(0)]; S.ac = 0; }
+      requestAnimationFrame(() => {
+        fitCss();
+        S.t = { s: 1, x: 0, y: 0 }; applyT();
+        cv.style.display = 'block';
+        $('cbg').style.display = 'flex';
+        $('zinfo').style.display = 'block';
+        refresh();
+      });
+    };
+    img.src = e.target.result;
+  };
+  rd.readAsDataURL(file);
+}
+function fitCss() {
+  if (!S.img) return;
+  const wr = cw.getBoundingClientRect();
+  const fs = Math.min((wr.width - 16) / cv.width, (wr.height - 16) / cv.height);
+  cv.style.width = Math.round(cv.width * fs) + 'px';
+  cv.style.height = Math.round(cv.height * fs) + 'px';
+}
+window.addEventListener('resize', () => { fitCss(); render(); });
+
+// ── Zoom / pan ────────────────────────────────────────────────
+function applyT() {
+  cv.style.transform = `translate(${S.t.x}px,${S.t.y}px) scale(${S.t.s})`;
+  $('zinfo').textContent = 'zoom ×' + S.t.s.toFixed(2);
+}
+function fitImg() { S.t = { s: 1, x: 0, y: 0 }; applyT(); render(); }
+function zoom(f) { S.t.s = Math.max(.2, Math.min(16, S.t.s * f)); applyT(); render(); }
+$('bzi').onclick = () => zoom(1.25);
+$('bzo').onclick = () => zoom(0.8);
+$('bfit').onclick = fitImg;
+
+cw.addEventListener('wheel', e => {
+  if (!S.img) return;
+  e.preventDefault();
+  const r = cw.getBoundingClientRect();
+  const mx = e.clientX - (r.left + r.width / 2);
+  const my = e.clientY - (r.top + r.height / 2);
+  const ns = Math.max(.2, Math.min(16, S.t.s * (e.deltaY < 0 ? 1.15 : 0.87)));
+  S.t.x = mx - (mx - S.t.x) * (ns / S.t.s);
+  S.t.y = my - (my - S.t.y) * (ns / S.t.s);
+  S.t.s = ns;
+  applyT(); render();
+}, { passive: false });
+
+// canvas px por px de pantalla
+function K() { return cv.width / (parseFloat(cv.style.width) || cv.width); }
+function U() { return K() / S.t.s; }
+
+function cli2cv(cx, cy) {
+  const r = cw.getBoundingClientRect();
+  const cssW = parseFloat(cv.style.width) || cv.width;
+  const cssH = parseFloat(cv.style.height) || cv.height;
+  const dx = (cx - (r.left + r.width / 2) - S.t.x) / S.t.s;
+  const dy = (cy - (r.top + r.height / 2) - S.t.y) / S.t.s;
+  return { x: cv.width / 2 + dx * (cv.width / cssW), y: cv.height / 2 + dy * (cv.height / cssH) };
+}
+
+const placing = () => S.img && S.curves[S.ac] && S.curves[S.ac].pts.length < 4;
+
+function hitPt(p) {
+  const R = 14 * U();
+  let best = null, bd = R;
+  S.curves.forEach((c, ci) => c.pts.forEach((q, pi) => {
+    const d = Math.hypot(q.x - p.x, q.y - p.y);
+    if (d < bd) { bd = d; best = { ci, pi }; }
+  }));
+  return best;
+}
+
+// ── Puntero (mouse + touch) ───────────────────────────────────
+cw.addEventListener('pointerdown', e => {
+  if (!S.img || e.target.closest('#cbg') || e.target.closest('#dz')) return;
+  cw.setPointerCapture(e.pointerId);
+  const p = cli2cv(e.clientX, e.clientY);
+  if (e.button === 0) {
+    const h = hitPt(p);
+    if (h) { drag = { t: 'pt', ...h }; S.ac = h.ci; cv.style.cursor = 'grabbing'; return; }
+  }
+  drag = { t: 'maybe', x: e.clientX, y: e.clientY, tx: S.t.x, ty: S.t.y, btn: e.button };
+  e.preventDefault();
+});
+cw.addEventListener('pointermove', e => {
+  if (!S.img) return;
+  const p = cli2cv(e.clientX, e.clientY);
+  if (drag && drag.t === 'pt') {
+    S.curves[drag.ci].pts[drag.pi] = p;
+    ghost = p; schedule(); return;
+  }
+  if (drag && (drag.t === 'maybe' || drag.t === 'pan')) {
+    const d = Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y);
+    if (drag.t === 'maybe' && d > 5) drag.t = 'pan';
+    if (drag.t === 'pan') {
+      S.t.x = drag.tx + (e.clientX - drag.x);
+      S.t.y = drag.ty + (e.clientY - drag.y);
+      applyT(); return;
+    }
+  }
+  if (e.pointerType === 'mouse') {
+    ghost = p;
+    cv.style.cursor = hitPt(p) ? 'grab' : (placing() ? 'crosshair' : 'default');
+    schedule();
+  }
+});
+cw.addEventListener('pointerup', e => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.t === 'pt') { refresh(); return; }
+  if (d.t === 'pan') { render(); return; }
+  if (d.t === 'maybe' && d.btn === 0 && placing()) {
+    const c = S.curves[S.ac];
+    c.pts.push(cli2cv(e.clientX, e.clientY));
+    refresh();
+  }
+});
+cw.addEventListener('pointercancel', () => { drag = null; });
+cw.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) { ghost = null; render(); } });
+cw.addEventListener('contextmenu', e => e.preventDefault());
+
+function schedule() {
+  if (raf) return;
+  raf = true;
+  requestAnimationFrame(() => { render(); raf = false; });
+}
+
+// ── Deshacer / reiniciar / curvas ─────────────────────────────
+function undoPt() {
+  const c = S.curves[S.ac];
+  if (c.pts.length) c.pts.pop();
+  else if (S.curves.length > 1) { S.curves.splice(S.ac, 1); S.ac = Math.max(0, S.ac - 1); const l = S.curves[S.ac]; if (l.pts.length) l.pts.pop(); }
+  refresh();
+}
+$('bundo').onclick = undoPt;
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.target.closest('input,textarea,select')) { e.preventDefault(); undoPt(); }
+});
+$('breset').onclick = () => { S.curves = [newCurve(0)]; S.ac = 0; refresh(); };
+$('badd').onclick = () => {
+  if (S.curves.length >= 3) return;
+  S.curves.push(newCurve(S.curves.length));
+  S.ac = S.curves.length - 1;
+  refresh();
+};
+
+// ── Geometría de Cobb ─────────────────────────────────────────
+function inter(p, d, q, e) {
+  const det = d.x * e.y - d.y * e.x;
+  if (Math.abs(det) < 1e-9) return null;
+  const t = ((q.x - p.x) * e.y - (q.y - p.y) * e.x) / det;
+  return { x: p.x + d.x * t, y: p.y + d.y * t };
+}
+const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
+const add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y });
+const mul = (a, k) => ({ x: a.x * k, y: a.y * k });
+const len = a => Math.hypot(a.x, a.y);
+const unit = a => { const l = len(a) || 1; return { x: a.x / l, y: a.y / l }; };
+const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+
+// Cobb = ángulo central en la intersección E de las líneas de platillo,
+// medido entre los rayos E→M1 y E→M2 (válido también para curvas > 90°).
+function geom(c) {
+  if (c.pts.length < 4) return null;
+  const [A, B, C, D] = c.pts;
+  const d1 = sub(B, A), d2 = sub(D, C);
+  if (!len(d1) || !len(d2)) return null;
+  const M1 = mid(A, B), M2 = mid(C, D);
+  const E = inter(A, d1, C, d2);
+  let cobb = 0, concX = 0;
+  if (E) {
+    const r1 = sub(M1, E), r2 = sub(M2, E);
+    const cs = (r1.x * r2.x + r1.y * r2.y) / (len(r1) * len(r2));
+    cobb = Math.acos(Math.max(-1, Math.min(1, cs))) * 180 / Math.PI;
+    concX = E.x - (M1.x + M2.x) / 2;
+  }
+  const tilt = d => { let a = Math.atan2(d.y, d.x) * 180 / Math.PI; if (a > 90) a -= 180; if (a <= -90) a += 180; return -a; };
+  // convexidad: lado opuesto a la convergencia de platillos
+  let convImg = null;
+  if (E && cobb >= 0.5) convImg = concX > 0 ? 'izq' : 'der';
+  let conv = null;
+  if (convImg) conv = (S.ori === 'L') ? (convImg === 'izq' ? 'derecha' : 'izquierda') : (convImg === 'izq' ? 'izquierda' : 'derecha');
+  return { A, B, C, D, M1, M2, E, cobb, t1: tilt(d1), t2: tilt(d2), conv };
+}
+
+// ── Render ────────────────────────────────────────────────────
+// Ajustes por tabla de consulta (LUT) sobre los píxeles: funciona en todos los
+// navegadores (Safari no aplica ctx.filter en canvas).
+const adjCv = document.createElement('canvas');
+const actx = adjCv.getContext('2d', { willReadFrequently: true });
+let adjKey = '', baseData = null;
+function resetAdjCache() { adjKey = ''; baseData = null; }
+function adjusted() {
+  const a = S.adj, w = cv.width, h = cv.height;
+  const key = `${a.br}|${a.co}|${a.inv}|${w}x${h}`;
+  if (key === adjKey) return adjCv;
+  if (!baseData || adjCv.width !== w || adjCv.height !== h) {
+    adjCv.width = w; adjCv.height = h;
+    actx.drawImage(S.img, 0, 0, w, h);
+    try { baseData = actx.getImageData(0, 0, w, h); } catch (e) { baseData = null; }
+  }
+  if (baseData) {
+    const lut = new Uint8ClampedArray(256);
+    for (let v = 0; v < 256; v++) {
+      let x = v * a.br / 100;
+      x = (x - 128) * a.co / 100 + 128;
+      if (a.inv) x = 255 - x;
+      lut[v] = x;
+    }
+    const src = baseData.data, out = actx.createImageData(w, h), d = out.data;
+    for (let i = 0; i < src.length; i += 4) {
+      d[i] = lut[src[i]]; d[i + 1] = lut[src[i + 1]]; d[i + 2] = lut[src[i + 2]]; d[i + 3] = src[i + 3];
+    }
+    actx.putImageData(out, 0, 0);
+  }
+  adjKey = key;
+  return adjCv;
+}
+let adjRaf = false;
+function renderAdj() {
+  if (adjRaf) return;
+  adjRaf = true;
+  requestAnimationFrame(() => { adjRaf = false; render(); });
+}
+function render(u, exporting) {
+  if (!S.img) return;
+  u = u || U();
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(adjusted(), 0, 0);
+  S.curves.forEach((c, i) => drawCurve(c, i, u));
+  if (!exporting && ghost && placing() && !drag) drawGhost(ghost, u);
+  if (!exporting) drawLoupe();
+}
+
+function sevCol(d) { return d < 10 ? '#8fb3d6' : d < 20 ? '#66bb6a' : d < 40 ? '#ffa726' : '#ef5350'; }
+
+function lineThrough(a, b, ext, col, w, dash) {
+  const d = unit(sub(b, a));
+  ctx.beginPath(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []);
+  ctx.moveTo(a.x - d.x * ext, a.y - d.y * ext); ctx.lineTo(b.x + d.x * ext, b.y + d.y * ext);
+  ctx.stroke(); ctx.setLineDash([]);
+}
+function seg(a, b, col, w, dash) {
+  ctx.beginPath(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []);
+  ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
+}
+function txt(s, x, y, col, size, align) {
+  ctx.font = `bold ${size}px monospace`;
+  ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = size / 4; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.lineJoin = 'round';
+  ctx.strokeText(s, x, y);
+  ctx.fillStyle = col; ctx.fillText(s, x, y);
+}
+function arc(P, r1, r2, rad, u) {
+  let a1 = Math.atan2(r1.y, r1.x), a2 = Math.atan2(r2.y, r2.x);
+  let da = a2 - a1;
+  while (da > Math.PI) da -= 2 * Math.PI;
+  while (da < -Math.PI) da += 2 * Math.PI;
+  ctx.beginPath(); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.6 * u;
+  ctx.arc(P.x, P.y, rad, a1, a1 + da, da < 0); ctx.stroke();
+  return a1 + da / 2;
+}
+
+function drawCurve(c, i, u) {
+  const col = COLS[i];
+  const P = c.pts;
+  const g = geom(c);
+  const span = g ? len(sub(g.M2, g.M1)) : 0;
+  if (P.length >= 2) lineThrough(P[0], P[1], g ? Math.max(30 * u, span * 0.35) : 60 * u, col, 2.2 * u);
+  if (P.length >= 4) lineThrough(P[2], P[3], Math.max(30 * u, span * 0.35), col, 2.2 * u);
+
+  if (g && g.cobb >= 0.3 && g.E) {
+    const { M1, M2, E, cobb } = g;
+    const fs = Math.max(13 * u, Math.min(cv.width, cv.height) / 60);
+    const dE1 = len(sub(E, M1)), dE2 = len(sub(E, M2));
+    const s = 0.45 * span;
+    let lab;
+    if (Math.min(dE1, dE2) < 1.4 * s) {
+      // curva severa: arco en la intersección de los platillos
+      seg(M1, E, '#00e676', 1.4 * u, [5 * u, 4 * u]);
+      seg(M2, E, '#00e676', 1.4 * u, [5 * u, 4 * u]);
+      const rad = Math.min(dE1, dE2) * 0.35;
+      arc(E, sub(M1, E), sub(M2, E), rad, u);
+      const sg = E.x >= (M1.x + M2.x) / 2 ? 1 : -1;
+      lab = { x: E.x + sg * (rad * 0.3 + fs * 3), y: E.y };
+    } else {
+      // construcción clásica: perpendiculares levantadas en el lado cóncavo
+      const h1 = unit(sub(E, M1)), h2 = unit(sub(E, M2));
+      const P1 = add(M1, mul(h1, s)), P2 = add(M2, mul(h2, s));
+      let n1 = { x: -h1.y, y: h1.x }; if ((n1.x * (M2.x - M1.x) + n1.y * (M2.y - M1.y)) < 0) n1 = mul(n1, -1);
+      let n2 = { x: -h2.y, y: h2.x }; if ((n2.x * (M1.x - M2.x) + n2.y * (M1.y - M2.y)) < 0) n2 = mul(n2, -1);
+      const Y = inter(P1, n1, P2, n2);
+      if (Y && len(sub(Y, P1)) < 6 * span) {
+        const ext = Math.max(40 * u, span * 0.18);
+        const v1 = unit(sub(Y, P1)), v2 = unit(sub(Y, P2));
+        seg(P1, add(Y, mul(v1, ext)), '#00e676', 1.4 * u, [5 * u, 4 * u]);
+        seg(P2, add(Y, mul(v2, ext)), '#00e676', 1.4 * u, [5 * u, 4 * u]);
+        seg(M1, P1, col, 1 * u, [2 * u, 4 * u]);
+        seg(M2, P2, col, 1 * u, [2 * u, 4 * u]);
+        // ángulo entre la perpendicular 1 y la prolongación de la perpendicular 2
+        const r1 = mul(v1, -1), r2 = v2;
+        const rad = Math.min(ext * 0.9, span * 0.12);
+        arc(Y, r1, r2, rad, u);
+        // etiqueta fuera de la construcción, en el lado cóncavo, a media altura
+        const xs = [P1.x, P2.x, Y.x, add(Y, mul(v1, ext)).x, add(Y, mul(v2, ext)).x];
+        const sg = E.x >= (M1.x + M2.x) / 2 ? 1 : -1;
+        lab = { x: sg > 0 ? Math.max(...xs) + fs * 2.8 : Math.min(...xs) - fs * 2.8, y: (M1.y + M2.y) / 2 };
+      } else {
+        const m = mid(M1, M2);
+        lab = { x: m.x + h1.x * span * 0.5, y: m.y };
+      }
+    }
+    lab.x = Math.max(fs * 3, Math.min(cv.width - fs * 3, lab.x));
+    lab.y = Math.max(fs, Math.min(cv.height - fs, lab.y));
+    txt(cobb.toFixed(1) + '°', lab.x, lab.y, sevCol(cobb), fs * 1.25);
+    txt('C' + (i + 1), lab.x, lab.y + fs * 1.2, col, fs * 0.75);
+  } else if (g) {
+    const m = mid(g.M1, g.M2);
+    txt('0.0°', m.x + 60 * u, m.y, sevCol(0), 15 * u);
+  }
+
+  P.forEach((p, k) => ptDot(p, col, (k < 2 ? 'S' : 'I') + (i + 1), k % 2 ? 1 : -1, u, i === S.ac));
+}
+
+function ptDot(p, col, lbl, side, u, act) {
+  const R = 4.5 * u, CR = 12 * u;
+  ctx.beginPath(); ctx.arc(p.x, p.y, R + 3.5 * u, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 3 * u; ctx.stroke();
+  ctx.beginPath(); ctx.arc(p.x, p.y, R + 2.5 * u, 0, Math.PI * 2); ctx.strokeStyle = col; ctx.lineWidth = (act ? 2 : 1.4) * u; ctx.stroke();
+  ctx.beginPath(); ctx.strokeStyle = col; ctx.lineWidth = 1.2 * u;
+  ctx.moveTo(p.x - CR, p.y); ctx.lineTo(p.x - R, p.y); ctx.moveTo(p.x + R, p.y); ctx.lineTo(p.x + CR, p.y);
+  ctx.moveTo(p.x, p.y - CR); ctx.lineTo(p.x, p.y - R); ctx.moveTo(p.x, p.y + R); ctx.lineTo(p.x, p.y + CR);
+  ctx.stroke();
+  txt(lbl, p.x + side * (CR + 4 * u), p.y - 9 * u, col, 10 * u, side > 0 ? 'left' : 'right');
+}
+
+function drawGhost(p, u) {
+  const c = S.curves[S.ac], col = COLS[S.ac];
+  const n = c.pts.length;
+  if (n === 1 || n === 3) seg(c.pts[n - 1], p, col + 'aa', 1.6 * u, [6 * u, 4 * u]);
+  ctx.beginPath(); ctx.strokeStyle = col + 'cc'; ctx.lineWidth = 1.2 * u;
+  ctx.moveTo(p.x - 16 * u, p.y); ctx.lineTo(p.x + 16 * u, p.y);
+  ctx.moveTo(p.x, p.y - 16 * u); ctx.lineTo(p.x, p.y + 16 * u);
+  ctx.stroke();
+}
+
+function drawLoupe() {
+  const show = ghost && (placing() || (drag && drag.t === 'pt'));
+  lp.style.display = show ? 'block' : 'none';
+  if (!show) return;
+  const W = lp.width, mag = 4;
+  const sw = (150 / mag) * U();
+  lctx.imageSmoothingEnabled = false;
+  lctx.fillStyle = '#000'; lctx.fillRect(0, 0, W, W);
+  lctx.drawImage(cv, ghost.x - sw / 2, ghost.y - sw / 2, sw, sw, 0, 0, W, W);
+  lctx.strokeStyle = 'rgba(0,200,240,.9)'; lctx.lineWidth = 2;
+  lctx.beginPath(); lctx.moveTo(W / 2, 0); lctx.lineTo(W / 2, W / 2 - 10); lctx.moveTo(W / 2, W / 2 + 10); lctx.lineTo(W / 2, W);
+  lctx.moveTo(0, W / 2); lctx.lineTo(W / 2 - 10, W / 2); lctx.moveTo(W / 2 + 10, W / 2); lctx.lineTo(W, W / 2); lctx.stroke();
+}
+
+// ── Ajustes de imagen ─────────────────────────────────────────
+$('iBr').addEventListener('input', e => { S.adj.br = +e.target.value; $('vBr').textContent = e.target.value; renderAdj(); });
+$('iCo').addEventListener('input', e => { S.adj.co = +e.target.value; $('vCo').textContent = e.target.value; renderAdj(); });
+$('iInv').addEventListener('change', e => { S.adj.inv = e.target.checked; renderAdj(); });
+$('iOri').onchange = e => { S.ori = e.target.value; refresh(); };
+
+// ── UI medición ───────────────────────────────────────────────
+const STEPS = [
+  ['Platillo superior · punto 1', 'Vértebra límite SUPERIOR (la más inclinada sobre el ápice)'],
+  ['Platillo superior · punto 2', 'Extremo opuesto del mismo platillo'],
+  ['Platillo inferior · punto 1', 'Vértebra límite INFERIOR (la más inclinada bajo el ápice)'],
+  ['Platillo inferior · punto 2', 'Extremo opuesto del mismo platillo']
+];
+const REG = { tor: 'Torácica', tl: 'Toracolumbar', lum: 'Lumbar', cerv: 'Cervicotorácica' };
+
+function sevTxt(d) {
+  if (d < 10) return ['Sin escoliosis (<10°)', 'inf'];
+  if (d < 20) return ['Leve', 'ok'];
+  if (d < 40) return ['Moderada', 'wa'];
+  if (d < 50) return ['Severa', 'bad'];
+  return ['Severa ≥50°', 'bad'];
+}
+const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+function renderList() {
+  $('clist').innerHTML = S.curves.map((c, i) => {
+    const g = geom(c);
+    const st = g ? sevTxt(g.cobb) : null;
+    const val = g ? g.cobb.toFixed(1) + '°' : '—';
+    const col = g ? sevCol(g.cobb) : 'var(--dim)';
+    return `<div class="rc${i === S.ac ? ' act' : ''}" data-i="${i}" style="--cc:${COLS[i]}">
+      <div class="rl"><span class="dot"></span>${NAMES[i]}</div>
+      ${i > 0 ? `<button class="rdel" data-del="${i}" aria-label="Eliminar curva">✕</button>` : ''}
+      <div class="rv" style="color:${col}">${val}${g ? '<small>±5°</small>' : ''}</div>
+      ${g ? `<span class="ri ${st[1]}">${st[0]}</span>${g.conv ? `<span class="ri">Convexidad ${g.conv}</span>` : ''}`
+          : `<span class="ri">${c.pts.length}/4 puntos</span>`}
+      ${g ? `<div class="rmeta">Inclinación platillos: sup ${g.t1.toFixed(1)}° · inf ${g.t2.toFixed(1)}°</div>` : ''}
+      <div class="rrow">
+        <select data-f="region" data-i="${i}" aria-label="Región">${Object.entries(REG).map(([k, v]) => `<option value="${k}"${c.region === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
+        <input data-f="sup" data-i="${i}" placeholder="Sup. (T5)" value="${esc(c.sup)}" aria-label="Vértebra límite superior">
+        <input data-f="inf" data-i="${i}" placeholder="Inf. (T12)" value="${esc(c.inf)}" aria-label="Vértebra límite inferior">
+      </div>
+    </div>`;
+  }).join('');
+  $('badd').disabled = S.curves.length >= 3 || !S.img;
+}
+$('clist').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]');
+  if (del) { S.curves.splice(+del.dataset.del, 1); S.ac = Math.min(S.ac, S.curves.length - 1); refresh(); return; }
+  if (e.target.closest('input,select')) return;
+  const card = e.target.closest('.rc');
+  if (card) { S.ac = +card.dataset.i; refresh(); }
+});
+$('clist').addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return;
+  S.curves[+e.target.dataset.i][f] = e.target.value;
+  if (f === 'region') refresh(); else evalCl();
+});
+
+function renderSteps() {
+  const c = S.curves[S.ac], n = c.pts.length;
+  $('stlbl').textContent = 'Pasos — ' + NAMES[S.ac].toLowerCase();
+  $('steps').innerHTML = STEPS.map((s, k) => {
+    const cls = !S.img ? '' : k < n ? 'done' : k === n ? 'active' : '';
+    const op = !S.img ? .3 : k < n ? .65 : k === n ? 1 : .3;
+    return `<div class="stp ${cls}" style="opacity:${op}"><div class="sn">${k < n ? '✓' : k + 1}</div><div><p class="sm">${s[0]}</p><p class="sb">${s[1]}</p></div></div>`;
+  }).join('');
+  const bar = $('cbar');
+  if (!S.img) { bar.style.display = 'none'; return; }
+  bar.style.display = 'block';
+  bar.textContent = n < 4
+    ? `→ ${NAMES[S.ac]}: ${STEPS[n][0]} — ${STEPS[n][1].toLowerCase()}`
+    : '✓ Curva completa — arrastra puntos para ajustar · agrega otra curva o revisa la pestaña Conducta';
+}
+
+function refresh() { renderList(); renderSteps(); render(); evalCl(); }
+
+// ── Tabs ──────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 't-' + b.dataset.t));
+});
+
+// ── Signos de alarma ──────────────────────────────────────────
+const RF = [
+  ['pain', 'Dolor intenso, nocturno o que limita actividades'],
+  ['neuro', 'Alteración neurológica (déficit, reflejos abdominales asimétricos, clonus, esfínteres)'],
+  ['head', 'Cefalea o dolor cervical con esfuerzo / Valsalva'],
+  ['foot', 'Pie cavo o asimetría de extremidades'],
+  ['skin', 'Manchas café con leche o estigmas lumbosacros (fosita, mechón, lipoma)'],
+  ['short', 'Curva corta y angulada, rigidez marcada o malformación vertebral en Rx'],
+  ['synd', 'Rasgos sindrómicos (Marfan, NF1, Ehlers-Danlos, displasia ósea)']
+];
+$('rflist').innerHTML = RF.map(([k, t]) => `<label class="chk"><input type="checkbox" id="rf_${k}"> ${t}</label>`).join('');
+
+['fAge', 'fSex', 'fRis', 'fMen', 'fEt', 'fPrev', 'fMon', 'fAtr', 'fMan'].forEach(id => $(id).addEventListener('input', evalCl));
+$('rflist').addEventListener('change', evalCl);
+
+const num = id => { const v = $(id).value.trim().replace(',', '.'); return v === '' || isNaN(+v) ? null : +v; };
+
+function maturity() {
+  const r = $('fRis').value, sex = $('fSex').value, men = $('fMen').value, age = num('fAge');
+  if (r !== '') {
+    const n = +r;
+    return n <= 2 ? ['inm', `Risser ${n} (inmaduro)`] : n === 3 ? ['int', 'Risser 3 (crecimiento residual)'] : ['mad', `Risser ${n} (maduro)`];
+  }
+  if (sex === 'F' && men) {
+    if (men === 'pre') return ['inm', 'Premenárquica (inmadura)'];
+    if (men === 'lt1' || men === '1to2') return ['int', 'Post-menarquia < 2 años'];
+    if (men === 'ge2') return ['mad', 'Post-menarquia ≥ 2 años'];
+  }
+  if (age != null) {
+    if ((sex === 'M' && age < 14) || (sex !== 'M' && age < 12)) return ['inm', 'Inmaduro estimado por edad — confirmar Risser'];
+    if (age >= 18) return ['mad', 'Maduro estimado por edad'];
+  }
+  return [null, 'Madurez no definida — ingresa Risser o menarquia'];
+}
+
+function lonstein(c) {
+  const r = $('fRis').value;
+  if (r === '' || c < 5 || c >= 30) return null;
+  const n = +r;
+  if (n === 5) return { txt: 'Risser 5: crecimiento terminado, riesgo mínimo', row: null, col: null };
+  return { row: c < 20 ? 0 : 1, col: n <= 1 ? 0 : 1 };
+}
+
+function evalCl() {
+  const done = S.curves.map(geom).filter(Boolean);
+  const measured = done.length ? Math.max(...done.map(g => g.cobb)) : null;
+  const man = num('fMan');
+  const c = measured != null ? measured : man;
+  const out = $('out');
+  const sex = $('fSex').value;
+  $('wMen').style.opacity = sex === 'M' ? .35 : 1;
+  $('fMen').disabled = sex === 'M';
+  if (c == null) {
+    out.innerHTML = `<div class="verd"><h3 style="color:var(--muted)">Sin medición</h3><p>Completa los 4 puntos de al menos una curva en la pestaña Medición, o ingresa un Cobb manual.</p></div>`;
+    return null;
+  }
+  const age = num('fAge'), et = $('fEt').value, atr = num('fAtr');
+  const [mt, mtTxt] = maturity();
+  const prev = num('fPrev'), mon = num('fMon');
+
+  // banderas automáticas
+  const auto = [];
+  S.curves.forEach((cv_, i) => {
+    const g = geom(cv_);
+    if (g && g.cobb >= 10 && g.conv === 'izquierda' && cv_.region === 'tor')
+      auto.push(`Curva torácica de convexidad izquierda (C${i + 1}) — verifica la orientación de la imagen`);
+  });
+  if (age != null && age < 10) auto.push('Inicio antes de los 10 años (escoliosis de inicio temprano)');
+  let prog = null;
+  if (prev != null) {
+    const d = c - prev;
+    prog = { d, rate: mon ? d / mon : null, sig: d >= 5 };
+    if (prog.rate != null && prog.rate > 1 && d >= 5) auto.push(`Progresión rápida (${prog.rate.toFixed(1)}°/mes)`);
+  }
+  const clin = RF.filter(([k]) => $('rf_' + k).checked).map(([, t]) => t);
+  const flags = [...auto, ...clin];
+  const neuro = $('rf_neuro').checked;
+
+  let lvl = 'ok', title = '', acts = [];
+  const gesN = [];
+  const ref = 'Interconsulta a Traumatología infantil / columna';
+
+  if (et === 'idio') {
+    if (c < 10) {
+      lvl = 'ok'; title = 'Sin escoliosis radiológica (Cobb < 10°)';
+      acts.push('Asimetría no estructural: no requiere seguimiento radiológico.');
+      if (atr != null && atr >= 5) acts.push(`ATR ${atr}°: reevaluar con Adams/escoliómetro en 6–12 meses mientras crezca.`);
+    } else if (c < 20) {
+      if (mt === 'inm' || mt === null) {
+        lvl = 'wa'; title = 'Escoliosis leve en crecimiento — observación activa';
+        acts.push('Control clínico y Rx de columna total de pie cada 4–6 meses hasta el fin del crecimiento (más seguido en el estirón puberal).',
+          `${ref} si llega a ≥ 20° o progresa ≥ 5°; considerar derivación precoz si 15–19° con Risser 0–1 (riesgo de progresión ~22% en 5–19°).`,
+          { t: 'Ejercicios específicos (PSSE) son una opción en 15–19° de alto riesgo', s: 'SOSORT 2016 · evidencia baja' },
+          'Actividad física y deporte sin restricciones.');
+      } else {
+        lvl = 'ok'; title = 'Escoliosis leve con bajo riesgo de progresión';
+        acts.push('Control con Rx cada 12 meses hasta completar la madurez esquelética; luego alta si se mantiene estable.',
+          `${ref} solo si progresa ≥ 5° o aparecen signos de alarma.`);
+      }
+      gesN.push('Guía GES: toda curva > 10° es patológica y se controla hasta el término de la pubertad.');
+    } else if (c < 40) {
+      if (mt === 'inm' || mt === null) {
+        lvl = 'bad'; title = 'Escoliosis moderada en crecimiento — derivar para corsé';
+        acts.push({ t: `${ref} con prioridad: candidato a corsé rígido (TLSO) ≥ 18 h/día`, s: 'BrAIST: éxito 72% vs 48% sin corsé; el beneficio crece con las horas de uso' },
+          'Mientras se concreta la atención: Rx de control a los 4–6 meses si no ha sido evaluado.',
+          'Apoyo a la adherencia: imagen corporal, escolaridad, controles de ajuste del corsé.');
+        if (mt === null) acts.push('Define Risser/menarquia: la indicación de corsé depende del crecimiento remanente.');
+        gesN.push('GPC GES: sugiere corsé en idiopática 20–40° con inmadurez esquelética (condicional, certeza muy baja). El corsé no es garantía GES N°10.');
+      } else if (mt === 'int') {
+        lvl = 'wa'; title = 'Escoliosis moderada con crecimiento residual';
+        acts.push(`${ref}: el especialista define corsé según crecimiento remanente (Risser 3 / < 2 años post-menarquia).`,
+          'Control Rx cada 6 meses hasta madurez.');
+        gesN.push('GPC GES: corsé en 20–40° con inmadurez esquelética (condicional).');
+      } else {
+        lvl = c >= 30 ? 'wa' : 'ok';
+        title = c >= 30 ? 'Curva 30–40° en esqueleto maduro — seguimiento a largo plazo' : 'Curva 20–30° en esqueleto maduro — bajo riesgo';
+        acts.push(c >= 30
+          ? 'Curvas de 30–50° al término del crecimiento pueden progresar 10–15° a lo largo de la vida: control Rx anual a bianual hasta la adultez joven.'
+          : 'Curvas < 30° al término del crecimiento rara vez progresan: control Rx en 1–2 años y luego alta si estable.',
+          `${ref} electiva para evaluación y plan de seguimiento.`,
+          'Corsé no indicado en esqueleto maduro.');
+      }
+    } else if (c < 50) {
+      lvl = 'bad';
+      if (mt === 'mad') {
+        title = 'Curva 40–49° en esqueleto maduro — evaluar cirugía';
+        acts.push(`${ref} para evaluación quirúrgica.`,
+          { t: 'Decisión compartida: explicar beneficios, riesgos y reoperación (~29% a 10–20 años)', s: 'Panel GPC GES 2019' },
+          'Sin cirugía: progresión esperada ~10–15° a lo largo de la vida.');
+        gesN.push('GPC GES: sugiere cirugía en idiopática 40–44° con madurez esquelética (condicional, certeza muy baja).');
+      } else {
+        title = 'Curva ≥ 40° en crecimiento — evaluación quirúrgica';
+        acts.push(`${ref} con prioridad: alta probabilidad de superar 50°.`,
+          'El especialista puede intentar corsé si la curva es flexible, pero la mayoría llega a indicación quirúrgica.');
+        gesN.push('NTMA histórica: < 15 años con curva > 40° cumple criterio de inclusión quirúrgica.');
+      }
+    } else {
+      lvl = 'bad'; title = 'Curva ≥ 50° — indicación quirúrgica probable';
+      acts.push(`${ref} prioritaria (cirujano de columna).`,
+        'Sin tratamiento, curvas > 50° al madurar progresan ~1–2°/año.',
+        'Estudio prequirúrgico: Rx en inclinaciones laterales y tracción; RM de columna (sugerida por la GPC).');
+      if (c >= 70) acts.push('Cobb > 70°: evaluación cardiopulmonar preoperatoria (espirometría, ecocardiograma según clínica).');
+    }
+  } else if (et === 'nm') {
+    lvl = c >= 20 ? 'bad' : 'wa';
+    title = 'Escoliosis neuromuscular — manejo por especialista';
+    acts.push(`${ref} siempre, coordinando con el equipo neuromuscular (neurología, fisiatría).`,
+      c >= 20 && c <= 40 ? 'GPC GES: corsé sugerido en < 10 años con curva de 20–40° si la flexibilidad es medible.' : null,
+      c > 40 ? 'GPC GES: corsé sugerido en curva flexible > 40° con potencial de crecimiento, como puente a cirugía.' : null,
+      'Evaluación broncopulmonar prequirúrgica obligatoria (guía vigente).');
+  } else if (et === 'cong') {
+    lvl = 'bad'; title = 'Escoliosis congénita — derivar siempre';
+    acts.push(`${ref} independiente del Cobb.`,
+      'Descartar malformaciones asociadas: ecografía renal, ecocardiograma y RM de neuroeje (disrafia).',
+      'Riesgo de progresión depende del tipo de malformación (barra unilateral + hemivértebra contralateral: alto).');
+  } else {
+    lvl = c >= 20 ? 'bad' : 'wa'; title = 'Escoliosis secundaria / sindrómica — derivar';
+    acts.push(`${ref} y manejo de la condición de base.`,
+      c >= 20 && c <= 40 && mt !== 'mad' ? 'GPC GES: corsé sugerido en no idiopática 20–40°, inmadura y flexible (no en osteogénesis imperfecta).' : null);
+  }
+  acts = acts.filter(Boolean);
+
+  if (flags.length && et === 'idio') {
+    lvl = 'bad';
+    acts.unshift(neuro
+      ? { t: 'Déficit neurológico: derivación urgente y RM de neuroeje completa', s: 'Descartar siringomielia, Chiari, médula anclada, tumor' }
+      : { t: `Signos de alarma: posible etiología no idiopática → ${ref} prioritaria y RM de neuroeje`, s: 'Más aún si inicio < 10 años o curva torácica izquierda' });
+    title = title + ' + signos de alarma';
+  }
+
+  if (prog && prog.sig) {
+    acts.unshift({ t: `Progresión significativa: +${prog.d.toFixed(1)}° ${mon ? `en ${mon} meses` : ''}`, s: 'Supera el error de medición (±5°): acelera la derivación' });
+    if (lvl === 'ok') lvl = 'wa';
+  } else if (prog) {
+    acts.push({ t: `Cambio de ${prog.d >= 0 ? '+' : ''}${prog.d.toFixed(1)}° vs Rx previa`, s: 'Dentro del error de medición (< 5°): no se considera progresión' });
+  }
+  if (atr != null && atr >= 7 && c < 20) acts.push({ t: `ATR ${atr}° (≥ 7°, se correlaciona con ~20° de Cobb)`, s: 'Valora rotación; revisa que la curva medida sea la mayor' });
+
+  // GES
+  if (age != null && age >= 25) gesN.unshift('Paciente ≥ 25 años: fuera de la cobertura GES N°10.');
+  else if (c >= 40 || (et !== 'idio' && c >= 20)) gesN.unshift('Si el especialista confirma diagnóstico e indicación quirúrgica: GES N°10, cirugía dentro de 270 días desde la confirmación (notificar al paciente).');
+
+  // riesgo
+  let riskHtml = '';
+  if (et === 'idio') {
+    const L = lonstein(c);
+    if (L && L.row != null) {
+      const T = [[22, 1.6], [68, 23]];
+      const cells = [['5–19° · Risser 0–1', T[0][0]], ['5–19° · Risser 2–4', T[0][1]], ['20–29° · Risser 0–1', T[1][0]], ['20–29° · Risser 2–4', T[1][1]]];
+      const hit = L.row * 2 + L.col;
+      riskHtml = `<div class="refb"><b>Riesgo de progresión sin tratamiento</b> (Lonstein & Carlson 1984)
+        <div class="risk">${cells.map((x, k) => `<div class="${k === hit ? 'hit' : ''}"><b>${String(x[1]).replace('.', ',')}%</b>${x[0]}</div>`).join('')}</div></div>`;
+    } else if (L && L.txt) {
+      riskHtml = `<div class="refb"><b>Riesgo de progresión:</b> ${L.txt}.</div>`;
+    } else if (c >= 20 && c <= 40 && mt === 'inm') {
+      riskHtml = `<div class="refb"><b>Riesgo de progresión:</b> en BrAIST (20–40°, Risser 0–2) ~52% de los observados sin corsé llegó a ≥ 50° al madurar.</div>`;
+    } else if (c >= 5 && c < 30 && $('fRis').value === '') {
+      riskHtml = `<div class="refb">Ingresa Risser para estimar el riesgo de progresión (Lonstein & Carlson).</div>`;
+    }
+  }
+
+  const sub = [`Cobb mayor ${c.toFixed(1)}°${measured == null ? ' (manual)' : ''}`, mtTxt,
+    { idio: 'idiopática', nm: 'neuromuscular', cong: 'congénita', otra: 'secundaria' }[et]].join(' · ');
+  const li = a => typeof a === 'string' ? `<li>${esc(a)}</li>` : `<li>${esc(a.t)}<small>${esc(a.s)}</small></li>`;
+
+  out.innerHTML = `
+    <div class="verd ${lvl}"><h3>${esc(title)}</h3><p>${esc(sub)}</p></div>
+    <div class="refb"><b>Acciones</b><ul class="alist" style="margin-top:6px">${acts.map(li).join('')}</ul></div>
+    ${flags.length ? `<div class="refb" style="border-color:rgba(244,67,54,.35)"><b style="color:var(--bad-tx)">Signos de alarma</b><ul class="alist rf" style="margin-top:6px">${flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}
+    ${riskHtml}
+    ${gesN.length ? `<div class="refb"><b>GES N°10</b><ul class="alist" style="margin-top:6px">${gesN.map(li).join('')}</ul></div>` : ''}`;
+
+  return { c, measured, mtTxt, et, title, acts, flags, prog, atr, age, sex };
+}
+
+// ── Informe ───────────────────────────────────────────────────
+function report() {
+  const r = evalCl();
+  const d = new Date();
+  const fecha = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+  const L = [`MEDICIÓN DE ÁNGULO DE COBB — ${fecha}`, 'Rx de columna total de pie.'];
+  S.curves.forEach((c, i) => {
+    const g = geom(c); if (!g) return;
+    const lv = c.sup || c.inf ? `, ${c.sup || '?'}–${c.inf || '?'}` : '';
+    L.push(`Curva ${i + 1} (${REG[c.region].toLowerCase()}${lv}${g.conv ? ', convexidad ' + g.conv : ''}): Cobb ${g.cobb.toFixed(1)}° — ${sevTxt(g.cobb)[0].toLowerCase()}.`);
+  });
+  if (!r) return L.join('\n') + '\nSin medición completa.';
+  if (r.measured == null) L.push(`Cobb informado (manual): ${r.c.toFixed(1)}°.`);
+  const pd = [];
+  if (r.age != null) pd.push(`${r.age} años`);
+  if (r.sex) pd.push(r.sex === 'F' ? 'sexo femenino' : 'sexo masculino');
+  pd.push(r.mtTxt.toLowerCase());
+  L.push(`Paciente: ${pd.join(', ')}. Etiología presunta: ${{ idio: 'idiopática', nm: 'neuromuscular', cong: 'congénita', otra: 'secundaria/sindrómica' }[r.et]}.`);
+  if (r.atr != null) L.push(`ATR (escoliómetro): ${r.atr}°.`);
+  if (r.prog) L.push(`Cobb previo ${num('fPrev')}°${num('fMon') ? ` hace ${num('fMon')} meses` : ''}: cambio ${r.prog.d >= 0 ? '+' : ''}${r.prog.d.toFixed(1)}°${r.prog.sig ? ' (progresión significativa)' : ' (dentro del error de medición)'}.`);
+  if (r.flags.length) L.push('Signos de alarma: ' + r.flags.join('; ') + '.');
+  L.push('', 'Impresión: ' + r.title + '.', 'Sugerencias:');
+  r.acts.forEach(a => L.push('- ' + (typeof a === 'string' ? a : a.t)));
+  L.push('', 'Medición asistida por software (error esperado ±5°). Apoyo clínico; no reemplaza el informe radiológico ni la evaluación del especialista.');
+  return L.join('\n');
+}
+$('bcopy').onclick = () => {
+  const t = report();
+  const fb = () => showModal('Copia el texto manualmente:', `<textarea readonly>${esc(t)}</textarea>`);
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(() => toast('Informe copiado al portapapeles'), fb);
+  else fb();
+};
+
+// ── Exportar PNG ──────────────────────────────────────────────
+function exportPNG() {
+  if (!S.img) return;
+  const u = Math.max(1, Math.min(cv.width, cv.height) / 700);
+  const savedGhost = ghost; ghost = null;
+  render(u, true);
+  // pie de imagen
+  const vals = S.curves.map((c, i) => { const g = geom(c); return g ? `C${i + 1} ${g.cobb.toFixed(1)}°` : null; }).filter(Boolean).join('  ·  ');
+  const fs = 14 * u;
+  ctx.fillStyle = 'rgba(0,0,0,.72)'; ctx.fillRect(0, cv.height - fs * 2.2, cv.width, fs * 2.2);
+  txt(`Cobb: ${vals || '—'}   (±5°)   ·   ${new Date().toLocaleDateString('es-CL')}`, fs, cv.height - fs * 1.1, '#cde0f5', fs, 'left');
+  const url = cv.toDataURL('image/png');
+  ghost = savedGhost; render();
+  const d = new Date();
+  const name = `Cobb_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.png`;
+  if (dl) {
+    const bin = atob(url.split(',')[1]); const arr = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+    dl.save({ filename: name, data: arr }).then(() => toast('Imagen exportada')).catch(err => {
+      if (err && err.code === 'declined') return;
+      showImg(url);
+    });
+  } else showImg(url);
+}
+function showImg(url) { showModal('Clic derecho (o mantener presionado) sobre la imagen → Guardar imagen.', `<img src="${url}" alt="Rx anotada con ángulos de Cobb">`); }
+$('bexp').onclick = exportPNG;
+
+// ── Modal / toast ─────────────────────────────────────────────
+function showModal(t, html) { $('mtx').textContent = t; $('mbody').innerHTML = html; $('modal').classList.add('on'); }
+$('mclose').onclick = () => $('modal').classList.remove('on');
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') $('modal').classList.remove('on'); });
+let tt;
+function toast(m) { const el = $('toast'); el.textContent = m; el.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => el.style.display = 'none', 2200); }
+
+// ── Esquema de ejemplo ───────────────────────────────────────
+const EX_BODY = `<rect x="40" y="20" width="340" height="600" rx="10" fill="#0a0f16" stroke="#1c3456" stroke-width="1"/>
+<rect x="180.0" y="48.5" width="50" height="27" rx="5" transform="rotate(5 205.0 62.0)" fill="#252f3c" stroke="#5d6c7e" stroke-width="0.8"/>
+<text font-size="12" fill="#6f8299" x="170.0" y="62.0" text-anchor="end" dominant-baseline="central">T2</text>
+<rect x="175.1" y="85.5" width="50" height="27" rx="5" transform="rotate(10 200.1 99.0)" fill="#252f3c" stroke="#5d6c7e" stroke-width="0.8"/>
+<text font-size="12" fill="#6f8299" x="165.1" y="99.0" text-anchor="end" dominant-baseline="central">T3</text>
+<rect x="167.3" y="122.5" width="50" height="27" rx="5" transform="rotate(14 192.3 136.0)" fill="#252f3c" stroke="#5d6c7e" stroke-width="0.8"/>
+<text font-size="12" fill="#6f8299" x="157.3" y="136.0" text-anchor="end" dominant-baseline="central">T4</text>
+<rect x="157.0" y="159.5" width="50" height="27" rx="5" transform="rotate(17 182.0 173.0)" fill="#3c4b5f" stroke="#c9d8ea" stroke-width="1.3"/>
+<text font-size="12" fill="#c9d8ea" x="147.0" y="173.0" text-anchor="end" dominant-baseline="central">T5</text>
+<rect x="147.4" y="196.5" width="50" height="27" rx="5" transform="rotate(12 172.4 210.0)" fill="#252f3c" stroke="#5d6c7e" stroke-width="0.8"/>
+<text font-size="12" fill="#6f8299" x="137.4" y="210.0" text-anchor="end" dominant-baseline="central">T6</text>
+<rect x="141.6" y="233.5" width="50" height="27" rx="5" transform="rotate(6 166.6 247.0)" fill="#252f3c" stroke="#5d6c7e" stroke-width="0.8"/>
+<text font-size="12" fill="#6f8299" x="131.6" y="247.0" text-anchor="end" dominant-baseline="central">T7</text>
+<rect x="139.3" y="270.5" width="50" height="27" rx="5" transform="rotate(1 164.3 284.0)" fill="#252f3c" stroke="#5d6c7e" stroke-width="0.8"/>
+<text font-size="12" fill="#6f8299" x="129.3" y="284.0" text-anchor="end" dominant-baseline="central">T8</text>
+<rect x="140.3" y="307.5" width="50" height="27" rx="5" transform="rotate(-4 165.3 321.0)" fill="#252f3c" stroke="#5d6c7e" stroke-width="0.8"/>
+<text font-size="12" fill="#6f8299" x="130.3" y="321.0" text-anchor="end" dominant-baseline="central">T9</text>
+<rect x="144.5" y="344.5" width="50" height="27" rx="5" transform="rotate(-9 169.5 358.0)" fill="#252f3c" stroke="#5d6c7e" stroke-width="0.8"/>
+<text font-size="12" fill="#6f8299" x="134.5" y="358.0" text-anchor="end" dominant-baseline="central">T10</text>
+<rect x="151.7" y="381.5" width="50" height="27" rx="5" transform="rotate(-13 176.7 395.0)" fill="#252f3c" stroke="#5d6c7e" stroke-width="0.8"/>
+<text font-size="12" fill="#6f8299" x="141.7" y="395.0" text-anchor="end" dominant-baseline="central">T11</text>
+<rect x="160.9" y="418.5" width="50" height="27" rx="5" transform="rotate(-15 185.9 432.0)" fill="#3c4b5f" stroke="#c9d8ea" stroke-width="1.3"/>
+<text font-size="12" fill="#c9d8ea" x="150.9" y="432.0" text-anchor="end" dominant-baseline="central">T12</text>
+<rect x="169.5" y="455.5" width="50" height="27" rx="5" transform="rotate(-11 194.5 469.0)" fill="#252f3c" stroke="#5d6c7e" stroke-width="0.8"/>
+<text font-size="12" fill="#6f8299" x="159.5" y="469.0" text-anchor="end" dominant-baseline="central">L1</text>
+<rect x="175.0" y="492.5" width="50" height="27" rx="5" transform="rotate(-6 200.0 506.0)" fill="#252f3c" stroke="#5d6c7e" stroke-width="0.8"/>
+<text font-size="12" fill="#6f8299" x="165.0" y="506.0" text-anchor="end" dominant-baseline="central">L2</text>
+<rect x="177.6" y="529.5" width="50" height="27" rx="5" transform="rotate(-2 202.6 543.0)" fill="#252f3c" stroke="#5d6c7e" stroke-width="0.8"/>
+<text font-size="12" fill="#6f8299" x="167.6" y="543.0" text-anchor="end" dominant-baseline="central">L3</text>
+<rect x="178.2" y="566.5" width="50" height="27" rx="5" transform="rotate(0 203.2 580.0)" fill="#252f3c" stroke="#5d6c7e" stroke-width="0.8"/>
+<text font-size="12" fill="#6f8299" x="168.2" y="580.0" text-anchor="end" dominant-baseline="central">L4</text>
+<line x1="144.8" y1="147.5" x2="370.0" y2="216.4" stroke="#ff5757" stroke-width="2"/>
+<line x1="147.9" y1="456.2" x2="375.3" y2="395.2" stroke="#ff5757" stroke-width="2"/>
+<line x1="322.2" y1="201.7" x2="286.5" y2="318.4" stroke="#00e676" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="327.0" y1="408.2" x2="287.5" y2="260.8" stroke="#00e676" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M301.2 270.6 A20 20 0 0 0 290.1 270.4" fill="none" stroke="#ffffff" stroke-opacity=".75" stroke-width="1.5"/>
+<text font-size="14" fill="#ffa726" font-weight="600" x="278" y="292" text-anchor="end" dominant-baseline="central">Cobb 32°</text>
+<circle cx="162.0" cy="152.8" r="9" fill="#0a0f16" stroke="#ff5757" stroke-width="2"/>
+<text font-size="12" fill="#ffffff" font-weight="600" x="162.0" y="152.8" text-anchor="middle" dominant-baseline="central">1</text>
+<circle cx="209.9" cy="167.4" r="9" fill="#0a0f16" stroke="#ff5757" stroke-width="2"/>
+<text font-size="12" fill="#ffffff" font-weight="600" x="209.9" y="167.4" text-anchor="middle" dominant-baseline="central">2</text>
+<circle cx="165.3" cy="451.5" r="9" fill="#0a0f16" stroke="#ff5757" stroke-width="2"/>
+<text font-size="12" fill="#ffffff" font-weight="600" x="165.3" y="451.5" text-anchor="middle" dominant-baseline="central">3</text>
+<circle cx="213.6" cy="438.6" r="9" fill="#0a0f16" stroke="#ff5757" stroke-width="2"/>
+<text font-size="12" fill="#ffffff" font-weight="600" x="213.6" y="438.6" text-anchor="middle" dominant-baseline="central">4</text>
+<line stroke="#5a7a9a" stroke-width="0.8" stroke-dasharray="3 3" x1="212" y1="157" x2="400" y2="112"/>
+<text font-size="14" fill="#cde0f5" font-weight="600" x="410" y="110">Puntos 1 y 2</text>
+<text font-size="12" fill="#9dc0e0" x="410" y="130">Platillo superior de T5: la</text>
+<text font-size="12" fill="#9dc0e0" x="410" y="147">vértebra límite superior (la más</text>
+<text font-size="12" fill="#9dc0e0" x="410" y="164">inclinada por encima del ápice)</text>
+<text font-size="14" fill="#cde0f5" font-weight="600" x="410" y="262">Ángulo de Cobb</text>
+<text font-size="12" fill="#9dc0e0" x="410" y="282">Ángulo entre ambas líneas de</text>
+<text font-size="12" fill="#9dc0e0" x="410" y="299">platillo (rojo); las perpendiculares</text>
+<text font-size="12" fill="#9dc0e0" x="410" y="316">(verde) lo trasladan a la curva</text>
+<line stroke="#5a7a9a" stroke-width="0.8" stroke-dasharray="3 3" x1="222" y1="447" x2="400" y2="466"/>
+<text font-size="14" fill="#cde0f5" font-weight="600" x="410" y="470">Puntos 3 y 4</text>
+<text font-size="12" fill="#9dc0e0" x="410" y="490">Platillo inferior de T12: la</text>
+<text font-size="12" fill="#9dc0e0" x="410" y="507">vértebra límite inferior (la más</text>
+<text font-size="12" fill="#9dc0e0" x="410" y="524">inclinada por debajo del ápice)</text>
+<text font-size="12" fill="#9dc0e0" x="410" y="572">El ápice (T8) no se marca. Usa las</text>
+<text font-size="12" fill="#9dc0e0" x="410" y="589">mismas vértebras en cada control.</text>`;
+const exSvg = vb => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ejemplo sintético: puntos 1 y 2 en el platillo superior de T5, puntos 3 y 4 en el platillo inferior de T12; Cobb 32°" style="font-family:var(--sans)">${EX_BODY}</svg>`;
+$('exThumb').innerHTML = exSvg('40 20 340 600');
+function showEx() { showModal('Ejemplo sintético · curva torácica derecha T5–T12 (vista AP, lado derecho del paciente a la izquierda de la imagen).', exSvg('0 0 680 640')); }
+['bex1', 'bex2', 'bex3'].forEach(id => $(id).addEventListener('click', showEx));
+$('exThumb').addEventListener('click', showEx);
+$('exThumb').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showEx(); } });
+
+// ── Inicio ────────────────────────────────────────────────────
+refresh();
+if (window.claude && typeof window.claude.use === 'function') {
+  window.claude.use('downloads').then(x => { dl = x; }).catch(() => { dl = null; });
+}
+}
+</script>
+</body>
+</html>
