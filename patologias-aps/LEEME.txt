@@ -1,0 +1,34 @@
+PATOLOGÍAS APS - versión 0.1 beta
+Patologías ambulatorias de atención primaria · Salud Constitución (DESAM Constitución)
+App hermana de Urgencias APS. Fecha: 17-12-2026
+=====================================================================================
+
+1. CONTENIDO DEL PAQUETE
+   index.html              Aplicación completa (contenido, herramientas, estilos y logos)
+   manifest.webmanifest    Datos para instalar la app (nombre, íconos azul marino, accesos directos)
+   sw.js                   Service worker: funcionamiento sin conexión y aviso de actualización
+   icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png, favicon-32.png
+   LEEME.txt, NOTAS-DE-VERSION.txt, REVISION-CLINICA.txt
+
+2. PUBLICACIÓN EN GITHUB PAGES
+   Suba los archivos a una carpeta nueva del repositorio "reportes" (por ejemplo
+   /patologias-aps/), igual que urgencias-aps. Dirección resultante:
+   https://sebchamorro.github.io/reportes/patologias-aps/
+   El caché del service worker usa el prefijo "patologias-aps-", así que no interfiere con Urgencias APS.
+
+3. INSTALACIÓN
+   Android (Chrome): menú ⋮ > "Instalar aplicación" (o Menú > Instalar app).
+   iPhone/iPad (Safari): Compartir > "Agregar a pantalla de inicio".
+   Computador (Chrome/Edge): ícono de instalar en la barra de direcciones.
+
+4. ACTUALIZACIONES
+   - Cambios de contenido: subir solo index.html.
+   - Si cambia íconos o sw.js: subir VERSION en sw.js.
+   - Cada versión agrega una entrada en CAMBIOS (ventana de Novedades).
+   - Numeración: betas 0.x hasta validar; 1.0 primera de producción; 1.0.x correcciones;
+     1.x módulos nuevos; 2.0 cambios mayores.
+
+5. PRIVACIDAD
+   La app no guarda datos de pacientes. Solo recuerda modo, tema y vista. El constructor
+   de interconsultas y las calculadoras trabajan en memoria y se borran al cerrar.
+   Los patrones de derivación 2026 son un agregado anónimo (conteos por grupo).

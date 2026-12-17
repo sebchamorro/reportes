@@ -1,0 +1,20 @@
+PATOLOGÍAS APS · NOTAS DE VERSIÓN
+
+0.1 beta (17-12-2026)
+- Dos modos: "¿Qué tiene mi paciente?" (síntomas generales + especialidades) y "Por patología".
+- Síntomas generales desarrollados: baja de peso involuntaria, cansancio, adenopatías (con
+  puntaje de Vassilakopoulos), fiebre prolongada. 15 síntomas por especialidad que llevan a la patología.
+- 16 patologías completas, elegidas por frecuencia de derivación 2026: vicio de refracción,
+  catarata, hipoacusia del adulto, hipertrofia adenoamigdalina, lesiones cutáneas/cáncer de piel,
+  hernias, colelitiasis, artrosis, lumbago/HNP, mano, HPB/próstata, fimosis, tiroides, cefalea,
+  displasia de caderas, escoliosis. Cada una con: sospecha, alarma, examen físico con LR (McGee)
+  y calculadora post-test, manejo APS, derivación (H. Constitución > HRT), GES y constructor de IC.
+- Caja PROTOCOLO en patologías con protocolo local; ventana GES (90 problemas, D.29/2025) con
+  subproblemas, hito APS, plazos, marca NO GES en sospecha y matriz SIC oncológica.
+- Red y agendas (dic-2026), reglas de la red, criterios pediátricos, teléfonos.
+- Guías: uso de LR (Cerda y Cifuentes 2024) y redacción de IC (Diplomado U. de Chile, Módulo IX).
+- Herramientas: post-test, adenopatía, FIB-4, CKD-EPI 2021, IMC, IPSS; enlaces a medidores de
+  cadera y escoliosis, y a Urgencias APS.
+- Modo pediátrico, tema claro/oscuro/auto, instalación iOS/Android, novedades por versión,
+  reporte de errores por correo.
+- 37 patologías más listadas como "en preparación".
