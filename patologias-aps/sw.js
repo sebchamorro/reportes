@@ -1,7 +1,7 @@
-/* Service worker · Patologías APS v0.1 beta · Salud Constitución
+/* Service worker · Patologías APS v0.2 beta · Salud Constitución
    Al publicar cambios basta con subir index.html (se sirve "red primero").
    Cambie VERSION solo si modifica íconos o este archivo. */
-const VERSION = '0.1-beta';
+const VERSION = '0.5.1-beta';
 const CACHE = 'patologias-aps-' + VERSION;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png'];
 

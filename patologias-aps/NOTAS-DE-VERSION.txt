@@ -1,5 +1,50 @@
 PATOLOGÍAS APS · NOTAS DE VERSIÓN
 
+0.5.1 beta (17-12-2026)
+- H. pylori: tratamiento según protocolo local (1.ª línea amoxicilina + omeprazol 14 días;
+  2.ª línea cuádruple con bismuto si hay disponibilidad; derivación a Gastroenterología).
+- Exámenes: enlace al formulario de solicitud de vitamina B12.
+- FIB-4 con ícono de hígado.
+
+0.5 beta (17-12-2026)
+- Herramientas en tarjetas con ícono; botón "?" para solicitar una nueva por correo.
+- CIE-10 sin punto (formato SIS Maule). "Enviado para" con las 5 opciones de SIS Maule.
+- Se quitó la tarjeta "Sobre esta versión" (la explicación irá en las novedades de la 1.0).
+- Arsenal: alcohol etílico ya no aparece como fármaco sugerido.
+
+0.4 beta (17-12-2026)
+- Interconsulta en el orden de SIS Maule: cada campo con botón Copiar y control de caracteres
+  (hipótesis 400, fundamentos 4000, exámenes 400, observación 600).
+- Lista de verificación para evitar rechazo (general y requisitos de cada especialidad).
+- Búsqueda CIE-10 (selección de 336 códigos frecuentes) y código sugerido por patología.
+- Calculadora de dosis pediátricas (16 fármacos del arsenal) y dosis fijas por tramo.
+- Fármacos en embarazo y lactancia (40 grupos).
+- CHA2DS2-VASc (con CHA2DS2-VA, ESC 2024) en fibrilación auricular.
+- Ejercicios SERMEF para pacientes, por patología musculoesquelética.
+- Favoritos y vistos recientemente (solo en el teléfono; sin datos de pacientes).
+
+0.3 beta (17-12-2026)
+- Criterios locales pediátricos incorporados en cada patología (ya no como caja general).
+- CSMC Ayelén (antes COSAM): psiquiatría adulto agenda 64; se quitó la agenda 29.
+- Poli choque ORL HRT vía interconsulta a agenda 818. TEA: Centro AIDIA por derivación interna en papel.
+- Dermatología nunca a HRT, salvo melanoma confirmado a Cabeza y cuello HRT (744).
+- Leyenda de códigos del arsenal (B, F, HB, HF, CPU) y tarjeta "Sobre esta versión" en el inicio.
+
+0.2 beta (17-12-2026)
+- Inicio rediseñado: 4 accesos grandes (síntomas, patologías, herramientas, lista GES) y
+  "Más recursos" abajo (mapa de red, exámenes, arsenal, guía IC, LR, Urgencias APS).
+- 37 patologías nuevas (53 en total) y 27 síntomas nuevos. TEA según protocolo AIDIA.
+- Mapa de red visual (pestaña) y flujo de derivación gráfico en cada patología.
+- Ventana de exámenes disponibles (Portal del Médico) y arsenal APS 2026 con buscador;
+  cada patología muestra los fármacos del arsenal que menciona.
+- Mano y muñeca: derivación inmediata a Traumatología H. Constitución. Traumatología urgente:
+  llamar a Urgencias (sin poli choque con IC impresa).
+- Dermatología H. Constitución presencial (prioriza lesiones malignas o premalignas), Hospital
+  Digital como opción. Psiquiatría H. Constitución solo GES adulto; resto a COSAM. Glaucoma a UAPO.
+- Teléfonos iguales a Urgencias APS. Fundamento de IC hasta 4000 caracteres (SIS Maule).
+- Eliminados: notas de revisión en pantalla, conteo de IC, línea de contralores y textos de
+  prioridad de la red.
+
 0.1 beta (17-12-2026)
 - Dos modos: "¿Qué tiene mi paciente?" (síntomas generales + especialidades) y "Por patología".
 - Síntomas generales desarrollados: baja de peso involuntaria, cansancio, adenopatías (con

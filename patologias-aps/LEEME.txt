@@ -1,4 +1,4 @@
-PATOLOGÍAS APS - versión 0.1 beta
+PATOLOGÍAS APS - versión 0.5.1 beta
 Patologías ambulatorias de atención primaria · Salud Constitución (DESAM Constitución)
 App hermana de Urgencias APS. Fecha: 17-12-2026
 =====================================================================================

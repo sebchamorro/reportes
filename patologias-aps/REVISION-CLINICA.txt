@@ -1,27 +1,37 @@
-PATOLOGÍAS APS 0.1 beta · PUNTOS PARA REVISIÓN CLÍNICA
+PATOLOGÍAS APS 0.5.1 beta · PUNTOS PARA REVISIÓN CLÍNICA
+(Ya no se muestran en la app; quedan solo aquí.)
 
-A. Marcados en el contenido
+A0. Nuevos en 0.4
+- H. pylori: bismuto y tetraciclina no figuran en el arsenal APS 2026 (la app indica evaluar disponibilidad).
+- IC SIS Maule: los códigos de especialidad (ej. 07-103-0) no están en mis datos; la app dice
+  "buscar con la lupa".
+- Dosis pediátricas: revisar las 16 dosis y máximos, y la presentación amoxicilina-clavulánico
+  "400 mg + 125 mg" del arsenal (lo usual es 400/57 mg por 5 mL).
+- Embarazo y lactancia: revisar la tabla (fuentes e-lactancia, LactMed, FDA, Guía Perinatal).
+- CIE-10: selección hecha por mí desde la CIE-10 OMS; revisar códigos sugeridos por patología.
+
+A. Nuevos en 0.2
+- Psiquiatría HC: se puso el corte de depresión GES desde 15 años; CSMC Ayelén recibe el resto.
+- LR nuevos a verificar contra McGee 5.ª ed.: PHQ-9 ≥10 (7,3/0,14), MMSE <24 (6,3/0,19),
+  soplo abdominal en HTA renovascular (39), pulso irregular en FA (3,4/0,08), S3 e IY en ICC
+  (11 y 5,1), palidez conjuntival (4,7/0,6), maniobras de hombro (Hermans 2013).
+- Resueltos con el arsenal: mometasona nasal y betametasona crema están; diclofenaco gel y
+  triptanes no están (se ajustó el texto de cefalea).
+
+B. Pendientes de 0.1
 - Vicio de refracción y presbicia: Confirmar que UAPO sigue aceptando 15-64 años "tras 2 años de la última atención".
 - Hipoacusia del adulto y presbiacusia: Confirmar la agenda de destino para la sospecha GES 56 en ≥65 años (la planilla solo muestra 758 para usuarios de audífono GES).
-- Hipertrofia adenoamigdalina y ronquido infantil: Verificar disponibilidad de mometasona o budesonida nasal en el arsenal del CESFAM.
-- Lesiones cutáneas: benignas y sospecha de cáncer de piel: Definir si el melanoma confirmado debe ir a Dermatología HRT o a Cabeza y cuello (el Portal indica Cabeza y cuello).
 - Hernias de pared abdominal (inguinal, umbilical, incisional): Confirmar el set exacto de exámenes preoperatorios que exige Cirugía H. Constitución.
 - Colelitiasis y pólipo vesicular: Validar los umbrales de pólipo vesicular con Cirugía local.
-- Artrosis de rodilla y cadera: Confirmar disponibilidad de diclofenaco gel en el arsenal.
 - Mano y muñeca: túnel carpiano, dedo en gatillo, quiste sinovial, De Quervain: Confirmar disponibilidad de infiltraciones con corticoide en los CESFAM.
 - Hiperplasia prostática y sospecha de cáncer de próstata: Definir con Urología el umbral de APE por edad para derivar (la guía GES no fija un valor único).
 - Hiperplasia prostática y sospecha de cáncer de próstata: Verificar si el Policlínico de Medicina Familiar sigue funcionando.
-- Fimosis y patología genital masculina infantil: Confirmar disponibilidad de betametasona tópica en crema.
-- Cefalea y migraña: Verificar si hay triptanes en el arsenal APS.
 - Displasia del desarrollo de caderas: Agregar los valores de corte del índice acetabular según la guía GES vigente.
 - Escoliosis: Validar umbrales de derivación con Traumatología infantil HRT.
-- Baja de peso involuntaria: Acordar con Medicina Interna HC qué estudio mínimo exige antes de recibir una baja de peso sin causa.
-- Adenopatías: Confirmar el destino local para biopsia ganglionar (Cirugía HC o HRT).
 
-B. Generales
-- Arsenal farmacológico del CESFAM: el PDF de Farmacia del Portal del Médico es un archivo de Google Drive incrustado que no se pudo extraer. Toda disponibilidad de fármacos está "por verificar".
-- LR: provienen de McGee (5.ª ed.); la combinación de hallazgos asume independencia.
-- Hito GES por problema: tomado de tarjetages.cl y auge.minsal.cl al 17-12-2026; contrastar con la lista local GES/NO GES de SIS Maule.
-- Matriz SIC oncológica: transcrita a mano desde la imagen (verificar SIGGES / SIS Maule / genera garantía).
-- Criterio de amigdalectomía y cita de la guía (Paradise/AAO-HNS 2019) por confirmar con ORL HRT.
-- Pirámide ECICEP en el constructor de IC: G1/G2/G3 por número de condiciones crónicas; confirmar redacción local.
+
+C. Generales
+- LR de McGee (5.ª ed.); combinar hallazgos asume independencia.
+- Hito GES tomado de tarjetages.cl y auge.minsal.cl al 17-12-2026; contrastar con SIS Maule.
+- Matriz SIC oncológica transcrita a mano desde la imagen.
+- Pirámide ECICEP en el constructor de IC: confirmar redacción local.
