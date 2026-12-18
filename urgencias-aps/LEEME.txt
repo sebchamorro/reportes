@@ -1,6 +1,6 @@
-URGENCIAS APS - versión 1.0.2
+URGENCIAS APS - versión 1.0.3
 Algoritmos de urgencia en atención primaria · Salud Constitución (DESAM Constitución)
-Fecha de publicación: 10-12-2026 (versión 1.0: 08-12-2026)
+Fecha de publicación: 18-12-2026 (versión 1.0: 08-12-2026)
 =====================================================================================
 
 1. CONTENIDO DEL PAQUETE

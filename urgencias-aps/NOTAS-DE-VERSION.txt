@@ -2,6 +2,15 @@ URGENCIAS APS - NOTAS DE VERSIÓN
 Salud Constitución (DESAM Constitución)
 =====================================================================================
 
+VERSIÓN 1.0.3 · 18-12-2026
+ - Acceso directo a la app Patologías ambulatorias APS
+   (https://sebchamorro.github.io/reportes/patologias-aps/): diagnóstico, manejo, GES y
+   derivación de patologías no urgentes.
+ - El acceso aparece como tarjeta al final de la pantalla de inicio (vista por órgano y
+   vista "Todas") y en Menú > Herramientas. Se abre en una pestaña nueva.
+
+-------------------------------------------------------------------------------------
+
 VERSIÓN 1.0.2 · 10-12-2026
  - Carro de paro incorporado (planilla de revisión trimestral, 31 fármacos): cada algoritmo
    distingue botiquín SAR/SUR (verde) y carro de paro (azul), con presentación de cada uno.
