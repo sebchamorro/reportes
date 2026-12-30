@@ -1,5 +1,14 @@
-PATOLOGÍAS APS 0.5.1 beta · PUNTOS PARA REVISIÓN CLÍNICA
+PATOLOGÍAS APS 0.6.1 beta · PUNTOS PARA REVISIÓN CLÍNICA
 (Ya no se muestran en la app; quedan solo aquí.)
+
+P. Módulo Paliativo (0.6)
+- Dosis que NO vienen de la OT y agregué de referencias habituales: morfina oral de inicio
+  5-10 mg c/4 h; relación morfina oral:SC 2:1; zopiclona 3,75-7,5 mg; escitalopram (la OT
+  dice citalopram); mirtazapina y melatonina (solo en anexo 7, sin dosis); ácido tranexámico
+  adulto 500 mg-1 g c/8 h; butilescopolamina 20 mg c/6-8 h en oclusión intestinal.
+- Gabapentina, levomepromazina, oxicodona, parches de lidocaína y de fentanilo no están en el
+  arsenal APS; fentanilo, metadona, ketamina y codeína solo en hospital (HF).
+- Confirmar el destino local de "Ingreso y derivación CPU" (agendas HC 352/358, HRT 185/918).
 
 A0. Nuevos en 0.4
 - H. pylori: bismuto y tetraciclina no figuran en el arsenal APS 2026 (la app indica evaluar disponibilidad).

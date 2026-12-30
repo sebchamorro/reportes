@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1F3A6E">
-<meta name="application-version" content="0.5.1-beta">
+<meta name="application-version" content="0.6-beta">
 <meta name="description" content="Patologías ambulatorias de atención primaria — Salud Constitución. Sospecha, examen físico con LR, manejo, derivación, GES e interconsultas de calidad.">
 <title>Patologías ambulatorias APS · Salud Constitución</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -490,6 +490,41 @@ table.t.ars td:nth-child(3){font-size:.8rem;white-space:nowrap}
 
 .acc.pedir b{font-size:1.4rem;color:var(--rojo)}
 .acc.pedir{border-style:dashed}
+
+/* beta 0.6: modo Paliativo (ciruela) */
+body.modo-pal{--rojo:#5B3B7C;--rojo-osc:#472E61;--rojo-prof:#2E1D40;--rojo-claro:#F2ECF8;--rojo-suave:#DDCDEC}
+[data-theme=oscuro] body.modo-pal{--rojo:#B794DB;--rojo-osc:#9C77C4;--rojo-prof:#24163A;--rojo-claro:#2A2138;--rojo-suave:#3B2E52}
+body.modo-pal header.top{box-shadow:inset 0 -4px 0 #C9A7E8,0 2px 10px rgba(46,29,64,.3)}
+.modo-sel .b-pal.act{background:#5B3B7C;color:#fff}
+[data-theme=oscuro] .modo-sel .b-pal.act{background:#B794DB;color:#1A1225}
+.pal-intro h1{color:var(--rojo)}
+.pal-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 6px}
+.pal-card{display:flex;flex-direction:column;gap:4px;border-left:4px solid var(--rojo)}
+.pal-card .pal-ico{font-size:1.5rem}
+.pal-card small{color:var(--gris);font-size:.84rem;line-height:1.35}
+.pal-badge{background:var(--rojo-claro);font-size:1.4rem}
+.pal-farm{display:flex;flex-direction:column;gap:8px}
+.pf{border:1px solid var(--gris-claro);border-radius:10px;padding:8px 10px;background:var(--card)}
+.pf-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.pf-n{font-weight:600}
+.pf-v{font-size:.78rem;color:var(--rojo);font-weight:600;white-space:nowrap}
+.pf-d{margin-top:2px}
+.pf-o{font-size:.86rem;color:var(--gris);margin-top:2px}
+.pf-a{margin-top:4px;font-size:.8rem}
+.ars-si{color:var(--ok)}
+.ars-no{color:var(--aj)}
+.pal-ped{border-left:4px solid #FFC83D}
+.pal-aviso{border-left-color:var(--rojo)}
+a.pal-card{text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--gris-claro);border-left:4px solid var(--rojo);border-radius:12px;padding:12px 12px 12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+a.pal-card b{color:var(--rojo);font-size:1rem}
+a.pal-card:hover{border-color:var(--rojo)}
+[data-theme=oscuro] body.modo-pal header.top{background:linear-gradient(135deg,#4E2F6E 0%,#24163A 100%)}
+/* 0.6.1 selector de modo centrado */
+.intro .selectores{justify-content:center}
+.intro .selectores .modo-sel{grid-column:1/-1;justify-self:center;display:flex;width:100%;max-width:420px;margin:0 auto 6px}
+.intro .selectores .modo-sel button{flex:1 1 0;text-align:center}
+.pal-sub{text-align:center;margin:0 0 12px}
+@media(max-width:480px){.intro .selectores{flex:1 1 100%;width:100%;display:flex}}
 
 </style>
 </head>
@@ -2280,12 +2315,144 @@ const CIE_PAT = {
 };
 const URL_CIE_DEIS = 'https://deis.minsal.cl/centrofic/';
 
+/* ===== Módulo Cuidados Paliativos Universales (CPU) =====
+   Fuente: Orientación Técnica Cuidados Paliativos Universales, MINSAL 2022 (Depto. Rehabilitación y Discapacidad, DIPRECE).
+   farm: [fármaco, dosis, vía, claves para buscar en el arsenal APS (separadas por |), nota] */
+const PAL_SRC = 'Orientación Técnica Cuidados Paliativos Universales, MINSAL 2022';
+const PAL_GRUPOS = [['org', 'Identificar y organizar'], ['fis', 'Síntomas físicos'], ['np', 'Síntomas neuropsíquicos'], ['fin', 'Fin de vida']];
+const PAL = [
+{ id: 'ide', g: 'org', ico: '🔎', t: 'Identificar la necesidad paliativa',
+  res: 'Toda persona con enfermedad incurable, oncológica o no, se beneficia de un enfoque paliativo precoz. NECPAL-Chile es la herramienta validada en Chile.',
+  eval: ['<b>Pregunta sorpresa:</b> ¿le sorprendería que este paciente muriera en los próximos 12 meses? Si no le sorprendería, es PS+.', '<b>NECPAL+:</b> PS+ más al menos un parámetro (demanda de cuidados paliativos, declive nutricional o funcional, dependencia severa, síndromes geriátricos, síntomas persistentes, multimorbilidad, uso de recursos, indicadores específicos de enfermedad). Use la calculadora NECPAL.',
+    'Considerar etapa paliativa si, pese a tratamiento óptimo, hay intolerancia al tratamiento, 2 o más hospitalizaciones o descompensaciones al año, 3 o más consultas de urgencia en 12 meses, o no es candidato (o rechaza) un trasplante.',
+    'Complejidad (IDC-Pal): situaciones no complejas se manejan en APS; complejas o altamente complejas pueden requerir recursos avanzados de cuidados paliativos.'],
+  organo: [['Insuficiencia cardíaca avanzada', 'NYHA III-IV pese a tratamiento óptimo, FEVI ≤30% o péptidos natriuréticos persistentemente elevados, congestión que requiere diuréticos EV con más de una visita no planificada al año, y test de marcha <300 m de origen cardíaco.'],
+    ['Enfermedad respiratoria', 'Disnea de reposo o a mínimos esfuerzos entre exacerbaciones, VEF1 <30% o DLCO <30% o CVF <40%, oxígeno crónico (Sat <90% en reposo), hipertensión pulmonar severa, insuficiencia cardíaca asociada, hemoptisis recurrente.'],
+    ['Neurológica', 'Enfermedad degenerativa con disfagia progresiva y baja de peso >10% en 3 meses o gastrostomía, neumonías aspirativas recurrentes; demencia con GDS-FAST 7; ACV o TEC con estado vegetativo o mínima conciencia y complicaciones a repetición.'],
+    ['Hepática', 'MELD-Na >30 (o 20-29 con otros criterios), Child-Pugh C (o B 8-9 con otros criterios), ascitis refractaria, síndrome hepatorrenal, PBE, hemorragia variceal, hepatocarcinoma BCLC D.'],
+    ['Renal', 'Tratamiento conservador no dialítico, 2 o más comorbilidades avanzadas, o Barthel ≤35 o Karnofsky ≤30.']],
+  der: 'Ingreso al programa de Cuidados Paliativos Universales del CESFAM. Cuidados paliativos oncológicos: H. Constitución (agendas 352/358) o HRT (185/918) según protocolo.', cap: 'Marco operacional y anexos 1 a 3' },
+
+{ id: 'dolor', g: 'fis', ico: '⚡', t: 'Dolor',
+  res: 'Tratar según la escalera analgésica de la OMS, con dosis por horario y siempre con dosis de rescate. Pensar en "dolor total": físico, psicológico, social y espiritual.',
+  eval: ['Caracterizar: inicio, localización, irradiación, calidad, intensidad basal y en crisis, curso (constante o irruptivo), qué lo mejora o empeora, respuesta a tratamientos.', 'Intensidad con EVA o escala numérica: leve <3, moderado 4 a 7, severo ≥8. EVA 3-4 o más requiere rescate.', 'Distinguir dolor somático, visceral (responde a opioides) y neuropático (requiere coadyuvantes).'],
+  nofarm: ['Buen posicionamiento en cama, relajación, musicoterapia, compañía.', 'Educar a la familia en horarios, rescates y mitos sobre opioides; registro diario del dolor.', 'Avisar al médico si usa 3 o más rescates en 24 horas.'],
+  farm: [['<b>Escalón 1</b>: paracetamol', '0,5 a 1 g cada 6 a 8 h; máximo 3 g/día', 'VO', 'PARACETAMOL', ''],
+    ['Metamizol', '300 a 1.000 mg cada 6 h; máximo 8 g/día', 'VO, EV', 'METAMIZOL', 'Útil en dolor visceral. Hipotensión por vía EV.'],
+    ['Ketorolaco', '10 mg cada 8 h; máximo 30 a 90 mg/día', 'VO, SL, SC', 'KETOROLACO', 'No más de 1 semana (nefrotoxicidad). SC fuera de indicación.'],
+    ['AINE: ibuprofeno, naproxeno, diclofenaco, celecoxib', 'Ibuprofeno 400 mg cada 6 a 8 h (máx. 1.600 mg); naproxeno 275 a 550 mg cada 12 h; diclofenaco 50 a 75 mg cada 8 a 12 h; celecoxib 200 mg cada 12 h', 'VO', 'IBUPROFENO|NAPROXENO|DICLOFENACO|CELECOXIB', 'Útiles en dolor óseo. No más de 7 días sin controlar función renal; IBP si hay riesgo gástrico.'],
+    ['<b>Escalón 2</b>: tramadol', '50 a 100 mg cada 6 a 8 h; máximo 400 mg/día', 'VO, SC', 'TRAMADOL', 'Primera elección si hay componente neuropático. Evitar en epilepsia; precaución en falla renal.'],
+    ['Codeína', '30 a 60 mg cada 4 a 6 h; máximo 360 mg/día', 'VO', 'CODEINA', 'Primera elección si hay tos irritativa.'],
+    ['<b>Escalón 3</b>: morfina', 'Sin dosis techo. Titular: iniciar 2 a 3 mg SC o EV; oral 5 a 10 mg cada 4 h en paciente sin opioides', 'VO, SC, EV', 'MORFINA', 'Para SC: 1 mL de ampolla 10 mg/mL en 9 mL de SF (1 mg/mL). Precaución en falla renal.'],
+    ['Buprenorfina transdérmica', 'Parche 35 µg/h cada 3,5 días', 'TD', 'BUPRENORFINA', 'Solo con dolor ya controlado. Se puede fraccionar. Rescate con tramadol o morfina.'],
+    ['Fentanilo transdérmico', 'Parche 25 o 50 µg/h cada 72 h', 'TD', 'FENTANILO', 'Solo con dolor controlado; no fraccionar; efecto persiste 17 h tras retirarlo.'],
+    ['<b>Neuropático</b>: pregabalina', '75 a 600 mg/día, escalonado', 'VO', 'PREGABALINA', 'Ajustar en adulto mayor y falla renal.'],
+    ['Gabapentina', '300 a 2.400 mg/día, escalonado', 'VO', 'GABAPENTINA', ''],
+    ['Amitriptilina', '25 a 100 mg/día', 'VO', 'AMITRIPTILINA', 'Efectos anticolinérgicos: precaución en adulto mayor.'],
+    ['Duloxetina', '30 a 60 mg/día', 'VO', 'DULOXETINA', ''],
+    ['Carbamazepina', '100 a 600 mg/día', 'VO', 'CARBAMAZEPINA', 'Interacción con haloperidol.'],
+    ['<b>Corticoides</b>: dexametasona', '4 a 8 mg cada 8 a 12 h', 'VO, SC, EV', 'DEXAMETASONA', 'Compresión medular, hipertensión endocraneana, distensión de cápsula hepática, infiltración ósea. Evitar dosis nocturna.'],
+    ['Prednisona', '15 a 75 mg/día', 'VO', 'PREDNISONA', '']],
+  reglas: ['Dosis fijas por horario y vía adecuada.', '<b>Rescate:</b> 5 a 10% de la dosis diaria de opioide, cada 1 a 2 h si EVA >4.', 'Si usa 5 a 6 rescates en 24 h, sumar el 50% de los rescates a la dosis del día siguiente (descartar un evento agudo).', 'Desde el primer día: laxante osmótico; antiemético la primera semana.', 'Depresión respiratoria: naloxona 0,4 mg en 9 mL de SF; 1 mL (0,04 mg) cada 2 min hasta recuperar.'],
+  ped: { txt: ['En NNA no usar codeína. Tramadol solo eventualmente en mayores de 12 años.', 'Escalas: FLACC (3 a 5 años o con compromiso neurológico, r-FLACC), facial, EVA en mayores de 13 años.', 'Menores de 6 meses: morfina a 1/3 de la dosis, cada 6 h EV o SC; no por vía oral.', 'Transdérmico solo desde 7 años, con dolor controlado y con equipo especializado.'],
+    farm: [['Paracetamol', '10 a 15 mg/kg/dosis cada 4 a 8 h; máx. 4 g/día', 'VO', 'PARACETAMOL', ''], ['Ibuprofeno', '5 a 10 mg/kg/dosis cada 6 a 8 h', 'VO', 'IBUPROFENO', 'No en menores de 3 meses; máximo 7 días.'],
+      ['Ketoprofeno', '1 a 2 mg/kg/dosis cada 6 a 12 h; máx. 300 mg/día', 'VO, EV', 'KETOPROFENO', ''], ['Metamizol', '20 a 30 mg/kg/día cada 6 a 8 h; máx. 1 g por dosis', 'VO, EV', 'METAMIZOL', 'No en menores de 3 meses; no EV en menores de 1 año.'],
+      ['Morfina', 'VO 0,15 a 0,3 mg/kg/dosis cada 4 h (inicio máx. 10 a 15 mg); SC o EV 0,05 a 0,1 mg/kg/dosis cada 4 h (inicio máx. 5 a 10 mg); infusión 0,015 a 0,03 mg/kg/h', 'VO, SC, EV', 'MORFINA', 'Rescate 5 a 10% de la dosis diaria. Más de 4 rescates: subir 50% de la suma.'],
+      ['Amitriptilina (neuropático)', '0,2 a 0,5 mg/kg/dosis cada 8 h; dosis inicial máx. 25 mg', 'VO', 'AMITRIPTILINA', ''], ['Gabapentina (neuropático)', 'Subir cada 2 a 4 días hasta 3 mg/kg/dosis 2 a 3 veces al día (máx. 6 mg/kg/dosis)', 'VO', 'GABAPENTINA', '']] },
+  cap: 'Manejo del dolor (tablas 6 a 15) y NNA (tabla 65)' },
+
+{ id: 'disnea', g: 'fis', ico: '🫁', t: 'Disnea y tos',
+  res: 'La morfina es el fármaco de elección en la disnea severa. El oxígeno solo beneficia si hay saturación <90%.',
+  eval: ['Autorreporte, intensidad, patrón, impacto y significado para la familia.', 'Descartar causas tratables: insuficiencia cardíaca, anemia, derrame pleural, ascitis, TEP, infección, obstrucción de vía aérea.'],
+  nofarm: ['Posición semifowler, calma y compañía, aire fresco en la cara (ventilador).', 'Respiración diafragmática y con labios fruncidos; técnicas de relajación.', 'Tos: ambiente ventilado sin irritantes, hidratación, kinesiterapia y aspiración según condición.'],
+  farm: [['Morfina, domicilio (infusor SC)', '15 a 30 mg/24 h (ampolla 10 mg/mL) + haloperidol 2,5 a 5 mg/24 h para náuseas', 'SC continua', 'MORFINA|HALOPERIDOL', 'Bomba elastomérica 0,5 mL/h por 8 días: cargar la dosis de 8 días. Dosis más bajas en adulto mayor frágil o falla renal.'],
+    ['Rescate de morfina', '1/6 de la dosis diaria, hasta cada 4 h o antes si es necesario', 'SC, EV', 'MORFINA', ''],
+    ['Agregar si hay secreciones: butilescopolamina', '20 a 60 mg/24 h', 'SC', 'ESCOPOLAMINA|BUTILBROM', 'Riesgo de retención urinaria (agitación) en las primeras 24 h.'],
+    ['Agregar si hay angustia o disnea refractaria: midazolam', '5 a 10 mg/24 h', 'SC', 'MIDAZOLAM', ''],
+    ['Tos seca, vía oral conservada: codeína', '30 a 60 mg cada 6 h', 'VO', 'CODEINA', ''],
+    ['Tos seca: morfina gotas 20 mg/mL', '5 mg (4 gotas) cada 30 min hasta alivio; subir a 8 gotas si no cede', 'VO', 'MORFINA', 'Sin vía oral: morfina 2 a 3 mg SC cada 30 min hasta alivio.'],
+    ['Oxígeno', 'Si saturación <90%; probar de forma personalizada en no hipoxémicos', 'Inhalatorio', 'OXIGENO', '']],
+  alarma: ['Hemoptisis masiva (>600 mL/día o 50 a 75 mL/h), obstrucción de vía aérea o disnea refractaria con sufrimiento: evaluar sedación paliativa.'],
+  ped: { txt: ['En NNA con comunicación limitada se puede usar la escala RDOS de angustia respiratoria.'], farm: [['Morfina', '0,1 mg/kg/dosis cada 4 h VO; 0,025 mg/kg/dosis cada 4 h SC o EV', 'VO, SC, EV', 'MORFINA', 'No hay beneficio claro sobre 0,02 a 0,03 mg/kg/h.'], ['Midazolam (ansiedad)', '0,1 a 0,2 mg/kg/dosis', 'SC, EV, bucal', 'MIDAZOLAM', ''], ['Dexametasona', '0,125 a 0,5 mg/kg/día cada 8 a 12 h', 'SC, EV', 'DEXAMETASONA', ''], ['Furosemida', '0,5 a 1 mg/kg/día cada 8 a 12 h', 'VO, EV', 'FUROSEMIDA', '']] },
+  cap: 'Síntomas respiratorios (figuras 7 a 9)' },
+
+{ id: 'nausea', g: 'fis', ico: '🤢', t: 'Náuseas y vómitos',
+  res: 'Buscar la causa (opioides, obstrucción intestinal, hipercalcemia, uremia, metástasis cerebral, tos, constipación). El antiemético preventivo con opioides dura solo 5 a 7 días.',
+  nofarm: ['Semisentado, comidas fraccionadas y pequeñas, líquidos fríos lejos de las comidas.', 'Evitar olores fuertes, frituras y comidas muy condimentadas; jengibre o helados de agua pueden ayudar.'],
+  farm: [['Metoclopramida', '10 mg cada 6 a 8 h', 'VO, SC, EV', 'METOCLOPRAMIDA', 'No asociar con haloperidol.'], ['Domperidona', '10 mg cada 6 a 8 h', 'VO', 'DOMPERIDONA', ''], ['Haloperidol', '1 a 5 mg cada 8, 12 o 24 h', 'VO, SC', 'HALOPERIDOL', ''], ['Ondansetrón', '4 a 8 mg cada 8 h', 'VO, SC, EV', 'ONDANSETRON', 'Constipa.'], ['Dexametasona', 'Según causa (metástasis cerebral, obstrucción intestinal, hipercalcemia)', 'VO, SC', 'DEXAMETASONA', ''], ['Butilescopolamina (oclusión intestinal maligna)', '20 mg cada 6 a 8 h', 'SC', 'ESCOPOLAMINA|BUTILBROM', '']],
+  ped: { txt: [], farm: [['Ondansetrón', '0,15 mg/kg/dosis cada 8 h', 'VO, EV', 'ONDANSETRON', ''], ['Domperidona', '0,2 a 0,4 mg/kg/dosis cada 8 h; máx. 10 mg por dosis', 'VO', 'DOMPERIDONA', ''], ['Clorpromazina', '0,25 a 1 mg/kg/dosis cada 8 h', 'VO', 'CLORPROMAZINA', '']] },
+  cap: 'Síntomas del aparato digestivo (tabla 18)' },
+
+{ id: 'constip', g: 'fis', ico: '🚽', t: 'Constipación y diarrea',
+  res: 'La constipación por opioides no genera tolerancia: laxante desde el primer día. Descartar obstrucción y fecaloma (tacto rectal) antes de tratar.',
+  eval: ['Patrón previo y actual, escala de Bristol, tacto rectal con abundante vaselina.', 'Diarrea: suele deberse a laxantes o suplementos; sospechar infección si hay fiebre, sangre o mucosidad. Grados 1 a 4 según número de episodios y deshidratación.'],
+  nofarm: ['Líquidos, movilidad, baño accesible y privado.', 'Con opioides, aumentar la fibra está contraindicado.', 'Diarrea: suspender laxantes, dieta sin residuos, evitar café, cítricos y legumbres.'],
+  farm: [['Lactulosa', '15 a 45 mL/día en 1 a 2 tomas, de preferencia en la noche (latencia 1 a 2 días)', 'VO', 'LACTULOSA', 'Primera línea (osmótico).'], ['Polietilenglicol', '17 g/día (latencia 2 a 6 h con 30 a 60 g/día)', 'VO', 'POLIETILENGLICOL', 'Primera línea (osmótico).'],
+    ['Picosulfato de sodio', '5 a 15 mg/día con la cena (20 gotas = 1 mL)', 'VO', 'PICOSULFATO', 'Agregar si a las 48 a 72 h no hay respuesta y las deposiciones son blandas.'], ['Vaselina líquida', 'Según respuesta', 'VO', 'VASELINA', 'Laxante oleoso.'], ['Enema de fosfato (Fleet)', 'Solo en constipación refractaria o sospecha de fecaloma', 'Rectal', 'FOSFATOS', 'Fecaloma confirmado: proctoclisis.']],
+  alarma: ['En fin de vida, el fecaloma puede causar delirium. Tratar la constipación solo si causa disconfort claro.'],
+  cap: 'Constipación y diarrea (tablas 16 y 17)' },
+
+{ id: 'boca', g: 'fis', ico: '👄', t: 'Boca: mucositis, xerostomía y candidiasis',
+  res: 'La base del manejo es la higiene oral, más frecuente a medida que empeora la mucositis.',
+  eval: ['Mucositis según OMS: grado 1 dolor con o sin eritema; 2 úlceras pero traga sólidos; 3 no traga sólidos; 4 no puede alimentarse.'],
+  nofarm: ['Enjuague suave sin alcohol, cepillo infantil o gasa húmeda con agua bicarbonatada; no cepillar mucosas.', 'Prótesis: retirar de noche y dejar en agua con hipoclorito al 1%.', 'Labios con crema labial o manteca de cacao (no vaselina). Saliva artificial o atomizador de agua cada 2 a 3 h.', 'Evitar alcohol, cítricos e irritantes; infusiones frías de manzanilla.'],
+  farm: [['Lidocaína gel 4% o viscosa', 'Cada 4 a 6 h, antes de comer', 'Tópica oral', 'LIDOCAINA', ''], ['Nistatina (candidiasis)', 'Suspensión 100.000 UI/mL', 'VO', 'NISTATINA', ''], ['Fluconazol (candidiasis)', '150 mg', 'VO', 'FLUCONAZOL', '']],
+  cap: 'Salud oral' },
+
+{ id: 'delirium', g: 'np', ico: '🌀', t: 'Delirium',
+  res: 'Inicio agudo con inatención fluctuante. Buscar y corregir la causa: deshidratación, opioides, fármacos anticolinérgicos o corticoides, abstinencia, dolor no tratado, retención urinaria, fecaloma, hiponatremia, hipercalcemia.',
+  eval: ['<b>CAM:</b> (1) inicio agudo y curso fluctuante y (2) inatención, más (3) pensamiento desorganizado o (4) alteración de conciencia.', 'Hiperactivo, hipoactivo o mixto.'],
+  nofarm: ['Ambiente tranquilo, compañía de familia, lentes y audífonos, reloj y calendario, iluminación adecuada, respetar el sueño.', 'Frases cortas, contacto visual, no discutir. Evitar contención mecánica.', 'Control telefónico a las 24 h de iniciado el tratamiento.'],
+  farm: [['Haloperidol (crisis de agitación)', '0,5 a 1 mg, repetir a los 20 min hasta controlar; máximo 5 mg', 'IM, SC', 'HALOPERIDOL', 'Luego 50% de la dosis de carga VO al día siguiente en 2 tomas y retirar según evolución. Riesgo extrapiramidal y QT largo.'],
+    ['Risperidona', '0,25 a 1 mg cada 12 h', 'VO', 'RISPERIDONA', 'Alternativa con menos efectos extrapiramidales.'], ['Quetiapina', '25 a 100 mg en la noche', 'VO', 'QUETIAPINA', 'Preferir en Parkinson o demencia por cuerpos de Lewy.'],
+    ['Lorazepam', '1 mg', 'EV', 'LORAZEPAM', 'Primera línea en abstinencia de alcohol o benzodiacepinas, convulsiones, Parkinson o Lewy.'], ['Midazolam (delirium refractario)', 'Ver sedación paliativa', 'SC', 'MIDAZOLAM', '']],
+  ped: { txt: [], farm: [['Haloperidol', '0,01 a 0,1 mg/kg; máx. 30 mg/día', 'VO, EV', 'HALOPERIDOL', 'Vigilar extrapiramidalismo.'], ['Midazolam', '0,2 mg/kg/dosis o infusión 0,05 mg/kg/h', 'EV, SC, bucal', 'MIDAZOLAM', '']] },
+  cap: 'Delirium (tabla 56)' },
+
+{ id: 'animo', g: 'np', ico: '💭', t: 'Insomnio, ansiedad y depresión',
+  res: 'Diferenciar la reacción esperable (ansiedad situacional, desmoralización) de un trastorno. Tratar primero los síntomas no controlados (dolor, disnea) y los fármacos estimulantes (corticoides).',
+  eval: ['Detección de malestar emocional (DME): corte ≥3. HADS: ≥11 en ansiedad.', 'Depresión: tristeza o anhedonia por al menos 2 semanas; se asocia a menor calidad de vida e ideación suicida.'],
+  nofarm: ['Relación acogedora y sin juicio, explicar la enfermedad y anticipar síntomas si la persona lo desea, apoyo espiritual o religioso.', 'Higiene del sueño: horario fijo de levantarse, 90 min de actividades relajantes antes de dormir, sin estimulantes; luz indirecta y sin ruidos.'],
+  farm: [['Zopiclona (insomnio de conciliación)', '3,75 a 7,5 mg en la noche', 'VO', 'ZOPICLONA', 'Cursos cortos (1 a 3 semanas) e intermitentes. Evitar en adultos mayores y precaución con opioides.'], ['Benzodiacepinas (ansiedad intensa): clonazepam, alprazolam, lorazepam', 'Menor dosis y período corto', 'VO', 'CLONAZEPAM|ALPRAZOLAM|LORAZEPAM', 'Sedación, confusión y caídas.'],
+    ['Sertralina', '50 a 200 mg/día (iniciar bajo)', 'VO', 'SERTRALINA', 'ISRS: primera línea en depresión y ansiedad crónica.'], ['Fluoxetina', '20 mg/día', 'VO', 'FLUOXETINA', ''], ['Escitalopram', '10 a 20 mg/día', 'VO', 'ESCITALOPRAM', 'La OT menciona citalopram; el arsenal tiene escitalopram.'], ['Mirtazapina', '15 a 30 mg en la noche', 'VO', 'MIRTAZAPINA', 'En la OT (anexo 7); útil si hay insomnio y anorexia.'], ['Melatonina', '3 mg en la noche', 'VO', 'MELATONINA', 'En la OT (anexo 7).']],
+  alarma: ['Evitar tricíclicos en adultos mayores y enfermedad avanzada.', 'Ideación suicida: evaluación urgente por salud mental.'],
+  ped: { txt: [], farm: [['Clonazepam', '0,01 mg/kg/dosis cada 12 h', 'VO', 'CLONAZEPAM', 'Baja sedación.']] },
+  cap: 'Insomnio, ansiedad y depresión' },
+
+{ id: 'sedacion', g: 'fin', ico: '🌙', t: 'Síntomas refractarios y sedación paliativa',
+  res: 'Disminución deliberada de la conciencia, con consentimiento, para aliviar un sufrimiento insostenible por síntomas refractarios (delirium, disnea, dolor, hemorragia masiva, sufrimiento existencial). No es eutanasia.',
+  eval: ['¿Síntoma refractario? No hay más intervenciones que alivien sin bajar la conciencia, en un plazo razonable y con morbilidad tolerable.', 'Consentimiento verbal registrado en ficha; informar a la familia y al equipo.', 'Monitorizar con Ramsay o RASS, signos vitales y estado de la familia. Revisar causas de falla: globo vesical, fecaloma.', 'Menten (oncológicos): 4 o más criterios indica agonía (90% fallece en 4 días): nariz fría, extremidades frías, labios cianóticos, livideces, estertores, apneas >15 s, oliguria <300 mL/día, somnolencia >15 h/día.'],
+  farm: [['<b>Midazolam</b> (dolor, disnea, ansiedad refractarios; 2.ª opción en delirium)', 'SC en bolo 2,5 a 5 mg cada 4 h (5 a 10 mg si usa benzodiacepinas); infusión 15 a 30 mg/24 h (30 a 60 mg). EV: 1,5 a 3,5 mg cada 5 min hasta el objetivo; mantención = inducción × 6', 'SC, EV', 'MIDAZOLAM', 'Rescate = dosis de inducción o 1/6 de la dosis diaria. Ajustar cada 24 h sumando los rescates.'],
+    ['<b>Haloperidol</b> (1.ª opción en delirium hiperactivo)', '2,5 a 10 mg cada 8 h; infusión 1 a 5 mg/h', 'SC, EV', 'HALOPERIDOL', 'Se puede mezclar con casi todos los fármacos.'], ['Levomepromazina', 'Si no se logra sedación con midazolam', 'SC', 'LEVOMEPROMAZINA', 'Poco disponible en Chile.'], ['Fenobarbital (3.ª opción sin vía EV)', 'Inducción 100 mg; luego 600 mg/día en infusión SC', 'SC', 'FENOBARBITAL', 'Suspender benzodiacepinas y neurolépticos; reducir opioides al 50%. Requiere equipo especializado.']],
+  alarma: ['Propofol solo hospitalizado y con equipo experto.', 'Mantener opioides si el síntoma es dolor o disnea, y anticolinérgicos en agonía.'],
+  ped: { txt: ['Midazolam en bolo y repetir cada 15 min hasta el nivel deseado; luego infusión 0,05 mg/kg/h con rescates del 10% de la dosis diaria.'], farm: [['Midazolam', '0,1 a 0,2 mg/kg/dosis', 'SC, EV', 'MIDAZOLAM', '']] },
+  cap: 'Síntomas refractarios y sedación paliativa (tablas 22 a 26, figura 15)' },
+
+{ id: 'agonia', g: 'fin', ico: '🕯', t: 'Últimos días y agonía',
+  res: 'Reconocer la agonía: compromiso de conciencia, pérdida de tono, livideces, cambios de signos vitales, estertores, mirada fija. Prioridad: confort, comunicación con la familia y vía subcutánea.',
+  nofarm: ['Cuidado de boca y labios (respiración oral), piel, cama cómoda, luz indirecta, sin ruidos, privacidad y acompañamiento.', 'Alimentación enteral o parenteral no recomendada; hidratación EV no indicada (aumenta secreciones). Por compasión se puede dar hidratación SC a dosis bajas.', 'Estertores: explicar a la familia que no molestan al paciente; posición semiprona; no aspirar tráquea (solo boca si es necesario).', 'Apoyar a la familia: identificar a la persona responsable de los trámites del fallecimiento.'],
+  farm: [['Butilescopolamina (estertores)', '20 mg cada 4 a 6 h o 100 mg/día en infusión', 'SC, EV', 'ESCOPOLAMINA|BUTILBROM', 'Respuesta en 75%. No seda.'], ['Morfina (dolor o disnea)', 'Cambiar a SC en dosis equivalente; no suspender bruscamente', 'SC', 'MORFINA', ''], ['Haloperidol (delirium terminal)', 'Ver delirium y sedación', 'SC', 'HALOPERIDOL', ''], ['Midazolam o clonazepam (convulsiones)', 'Preferir midazolam SC, clonazepam o diazepam rectal', 'SC, rectal', 'MIDAZOLAM|CLONAZEPAM|DIAZEPAM', '']],
+  reglas: ['<b>Suspender:</b> fármacos preventivos (estatinas, antiagregantes, IBP), antihipertensivos, antiarrítmicos, antibióticos, insulina e hipoglicemiantes (riesgo de hipoglicemia), broncodilatadores, antidepresivos, laxantes.', '<b>Mantener o simplificar:</b> analgesia (retirar escalones 1 y 2 salvo tramadol SC, o pasar a morfina), antieméticos, anticonvulsivantes (midazolam), haloperidol, escopolamina; diuréticos en ICC terminal.', 'Vías alternativas: subcutánea (bolo o infusión), EV si ya existe, transdérmica si el síntoma está controlado; IM y rectal solo puntual.'],
+  ped: { txt: ['Estertores: posición semisentada lateralizada; aspirar con cuidado; explicar a la familia que el NNA está inconsciente y no incómodo.'], farm: [['Butilescopolamina', '1 mes a 4 años: 0,4 a 0,6 mg/kg/dosis; 5 a 11 años: 5 a 10 mg; 12 a 17 años: 10 a 20 mg, cada 6 a 8 h. Infusión: 1,5 mg/kg/día (máx. 15 mg) / 30 mg/día / 60 a 80 mg/día', 'SC, EV', 'ESCOPOLAMINA|BUTILBROM', '']] },
+  cap: 'Cuidados al final de la vida (tablas 57 a 59)' },
+
+{ id: 'hemo', g: 'fin', ico: '🩸', t: 'Hemorragia',
+  res: 'Evaluar cuantía, velocidad y etapa de la enfermedad. Anticipar con la familia el riesgo de sangrado masivo.',
+  nofarm: ['Compresión local; taponamiento con ácido tranexámico en epistaxis o packs vaginales en metrorragia tumoral.', 'Semisentar. Usar toallas o sábanas oscuras para disminuir la angustia.', 'Mantener la calma y explicar a la familia; preguntar si prefiere hospitalización ante riesgo altísimo.'],
+  farm: [['Ácido tranexámico', 'Adulto: 500 mg a 1 g cada 8 h; NNA: 30 a 50 mg/kg/día cada 8 h', 'VO, EV, tópico', 'TRANEXAMICO', ''], ['Midazolam (hemorragia masiva terminal)', 'Sedación de urgencia, ver sedación paliativa', 'SC, EV', 'MIDAZOLAM', '']],
+  cap: 'Síntomas ginecológicos y otros síntomas en NNA' }
+];
+/* NECPAL-Chile (anexo 2) */
+const NECPAL = ['Demanda: expresión de limitación del esfuerzo terapéutico o de atención paliativa (paciente, familia o equipo).', 'Declive nutricional en 6 meses: pérdida de peso >10%.', 'Declive funcional en 6 meses: deterioro de Barthel o Karnofsky >30% o pérdida de 2 o más ABVD.', 'Dependencia severa: Barthel <20 o Karnofsky <50.', 'Síndromes geriátricos: 2 o más por más de 6 meses (caídas, úlceras por presión, disfagia, delirium, infecciones a repetición).', 'Síntomas persistentes: 2 o más persistentes o refractarios en ESAS (dolor, debilidad, anorexia, disnea, digestivos).', 'Multimorbilidad: 2 o más enfermedades crónicas avanzadas (cáncer, EPOC, ICC, insuficiencia hepática, ERC, ACV, demencia, neurodegenerativa, SIDA).', 'Uso de recursos: 2 o más hospitalizaciones urgentes en 6 meses o aumento de la demanda de intervenciones.', 'Indicadores específicos: al menos 1 enfermedad con criterio de severidad o progresión (ver criterios por órgano).'];
+/* Conversión de opioides (tabla 11): equivalente a 40 mg de morfina oral/día */
+const OPIOIDES = [['mor', 'Morfina oral (mg/día)', 40], ['tra', 'Tramadol oral (mg/día)', 400], ['cod', 'Codeína oral (mg/día)', 400], ['met', 'Metadona oral (mg/día)', 4], ['bup', 'Buprenorfina transdérmica (µg/h)', 17.5], ['fen', 'Fentanilo transdérmico (µg/h)', 12.5], ['morsc', 'Morfina SC o EV (mg/día)', 20]];
+
 
 /* =========================================================
    Patologías APS · aplicación
    No guarda datos de pacientes: los campos clínicos viven solo en memoria mientras la página está abierta.
    ========================================================= */
-const VERSION = '0.5.1 beta', FECHA_REV = '17-12-2026';
+const VERSION = '0.6.1 beta', FECHA_REV = '17-12-2026';
 const URL_B12 = 'https://docs.google.com/forms/d/e/1FAIpQLScjAj_3rpN28MlRDd-kwfqa5wWklRh2GaWpP7J2qjCituyzPQ/viewform';
 const MAIL = 'sebastianchamorrofaundez@gmail.com';
 const URL_URG = 'https://sebchamorro.github.io/reportes/urgencias-aps/';
@@ -2305,12 +2472,13 @@ const favs = () => store.get('fav', []);
 const esFav = id => favs().includes(id);
 function toggleFav(id) { const f = favs(); const i = f.indexOf(id); if (i >= 0) f.splice(i, 1); else f.unshift(id); store.set('fav', f.slice(0, 30)); return i < 0; }
 function anotarHist(id) { const h = store.get('hist', []).filter(x => x !== id); h.unshift(id); store.set('hist', h.slice(0, 8)); }
-const itemDe = id => id.startsWith('s:') ? sintDe(id.slice(2)) : patDe(id);
-const linkItem = id => { const x = itemDe(id); if (!x) return ''; return `<a class="chip-it" href="#/${id.startsWith('s:') ? 's/' + x.id : 'p/' + x.id}">${esFav(id) ? '★ ' : ''}${x.t}</a>`; };
+const itemDe = id => id.startsWith('s:') ? sintDe(id.slice(2)) : id.startsWith('pal:') ? PAL.find(x => x.id === id.slice(4)) : patDe(id);
+const linkItem = id => { const x = itemDe(id); if (!x) return ''; return `<a class="chip-it" href="#/${id.startsWith('s:') ? 's/' + x.id : id.startsWith('pal:') ? 'pal/' + x.id : 'p/' + x.id}">${esFav(id) ? '★ ' : ''}${x.t}</a>`; };
 const estado = { modo: store.get('modo', 'adulto'), tema: store.get('tema', 'auto'), vista: store.get('vista', 'sint') };
 const app = $('#app');
 const ahora = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${z(d.getDate())}-${z(d.getMonth() + 1)}-${d.getFullYear()}`; };
 const ped = () => estado.modo === 'ped';
+const pal = () => estado.modo === 'pal';
 const enModo = x => ped() ? x.ped >= 1 : x.ped !== 1;
 const patDe = id => PAT.find(p => p.id === id);
 const sintDe = id => SINT.find(s => s.id === id);
@@ -2320,7 +2488,7 @@ const lrNum = s => { if (s == null) return null; const t = String(s).replace(/[^
 const ICO_TEL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
 const ICO_URG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const telLink = (k, cls = 'tel-chip') => `<a class="${cls}" href="tel:${TEL[k][2]}">${ICO_TEL}<span><b>${TEL[k][0]}</b><small>${TEL[k][1]}</small></span></a>`;
-const mailError = ctx => `mailto:${MAIL}?subject=${encodeURIComponent('Error Patologías APS v' + VERSION + (ctx ? ' – ' + ctx : ''))}&body=${encodeURIComponent('Sección: ' + (ctx || '') + '\nModo: ' + (ped() ? 'pediátrico' : 'adulto') + '\nFecha: ' + ahora() + '\n\nDescripción del error:\n\n\nCorrección sugerida y fuente (si la tiene):\n\n(No incluya datos de pacientes)')}`;
+const mailError = ctx => `mailto:${MAIL}?subject=${encodeURIComponent('Error Patologías APS v' + VERSION + (ctx ? ' – ' + ctx : ''))}&body=${encodeURIComponent('Sección: ' + (ctx || '') + '\nModo: ' + (pal() ? 'paliativo' : ped() ? 'pediátrico' : 'adulto') + '\nFecha: ' + ahora() + '\n\nDescripción del error:\n\n\nCorrección sugerida y fuente (si la tiene):\n\n(No incluya datos de pacientes)')}`;
 const AVISO = `<div class="aviso"><b>Herramienta de apoyo clínico (versión beta).</b> No reemplaza el juicio clínico. Basada en protocolos de la red local, MINSAL/GES y guías vigentes. La app no guarda datos de pacientes.</div>`;
 
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('ver'); setTimeout(() => t.classList.remove('ver'), 1600); }
@@ -2349,7 +2517,8 @@ const cardPend = p => `<div class="card-em pend" data-q="${esc(norm(p[0]))}"><sp
 /* =========================================================
    Inicio
    ========================================================= */
-const selectorModo = () => `<div class="vistas modo-sel" role="tablist" aria-label="Modo"><button class="${!ped() ? 'act' : ''}" data-modo="adulto">Adulto</button><button class="${ped() ? 'act' : ''}" data-modo="ped">Pediátrico</button></div>`;
+const selectorModo = () => `<div class="vistas modo-sel" role="tablist" aria-label="Modo"><button class="${estado.modo === 'adulto' ? 'act' : ''}" data-modo="adulto">Adulto</button><button class="${ped() ? 'act' : ''}" data-modo="ped">Pediátrico</button><button class="${pal() ? 'act' : ''} b-pal" data-modo="pal">Paliativo</button></div>`;
+const irModo = (md, fn) => { setModo(md); if (md === 'pal') { if (location.hash === '#/pal') vistaPalInicio(); else location.hash = '#/pal'; } else if (/^#\/pal/.test(location.hash)) location.hash = '#/'; else fn(); };
 const selectorVista = () => `<div class="vistas vista-sel" role="tablist"><button class="${estado.vista === 'sint' ? 'act' : ''}" data-v="sint">¿Qué tiene mi paciente?</button><button class="${estado.vista === 'pat' ? 'act' : ''}" data-v="pat">Por patología</button></div>`;
 const BUSCAR = `<label class="buscar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar síntoma, patología o especialidad" autocomplete="off"></label>`;
 const accesos = () => `<div class="accesos">
@@ -2368,7 +2537,7 @@ const BIG = [
   ['#/ges', 'GES', 'Lista GES', '90 problemas con subproblemas, hito en APS y plazos']];
 const CHICOS = [
   ['#/red', '🗺', 'Mapa de red y agendas'], ['#/examenes', '🧪', 'Exámenes disponibles'], ['#/arsenal', '💊', 'Arsenal APS'],
-  ['#/dosis', '⚖', 'Dosis pediátricas'], ['#/embarazo', '🤰', 'Embarazo y lactancia'], ['#/cie10', '🔎', 'Buscar CIE-10'],
+  ['#/pal', '🕊', 'Cuidados paliativos'], ['#/dosis', '⚖', 'Dosis pediátricas'], ['#/embarazo', '🤰', 'Embarazo y lactancia'], ['#/cie10', '🔎', 'Buscar CIE-10'],
   ['#/ejercicios', '🏃', 'Ejercicios para pacientes'], ['#/guia-ic', '✍', 'Escribir una buena IC'], ['#/lr', 'LR', 'Cómo usar los LR'], [URL_URG, ICO_URG, 'Urgencias APS', 1]];
 function htmlMisItems() {
   const f = favs().filter(itemDe), h = store.get('hist', []).filter(id => itemDe(id) && !f.includes(id));
@@ -2376,6 +2545,7 @@ function htmlMisItems() {
   return `<div class="mis-items">${f.length ? `<div class="menu-sec">★ Favoritos</div><div class="chips-it">${f.map(linkItem).join('')}</div>` : ''}${h.length ? `<div class="menu-sec">Vistos recientemente <button class="limpiar" id="borrarHist">Borrar</button></div><div class="chips-it">${h.map(linkItem).join('')}</div>` : ''}</div>`;
 }
 function vistaInicio() {
+  if (pal()) return vistaPalInicio();
   volver(false);
   app.innerHTML = `<div class="intro"><h1>Patologías ambulatorias APS</h1><div class="selectores">${selectorModo()}</div>${BUSCAR}</div>
     <div id="resq" class="oculto"></div>
@@ -2393,7 +2563,7 @@ function vistaSintomas() {
   app.innerHTML = `<div class="intro"><h1>¿Qué tiene mi paciente?</h1><div class="selectores">${selectorModo()}</div></div>
     <div class="grid-org">${grupos.map((g, i) => `<a class="card-org${g.id === 'gen' ? ' destacado' : ''}" href="#/g/${g.id}" style="animation-delay:${i * 35}ms">
       <span class="ico-org"><b class="ab">${g.id === 'gen' ? '∑' : ESP_AB[g.id]}</b></span><b>${g.n}</b><small>${g.d}</small><span class="n-org">${g.nS} síntomas · ${g.nP} patologías</span></a>`).join('')}</div>${AVISO}`;
-  $$('.modo-sel [data-modo]').forEach(b => b.addEventListener('click', () => { setModo(b.dataset.modo); vistaSintomas(); }));
+  $$('.modo-sel [data-modo]').forEach(b => b.addEventListener('click', () => irModo(b.dataset.modo, vistaSintomas)));
   window.scrollTo(0, 0);
 }
 function vistaPatologias() {
@@ -2403,12 +2573,12 @@ function vistaPatologias() {
     <label class="buscar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="qp" type="search" placeholder="Filtrar patologías" autocomplete="off"></label></div>
     <div id="lp">${esps.map(e => { const ps = PAT.filter(p => p.esp === e && enModo(p)).sort((a, b) => b.frec - a.frec); return ps.length ? `<section class="grupo"><h2>${ESP_N[e]}</h2><div class="grid">${ps.map(cardPat).join('')}</div></section>` : ''; }).join('')}</div>${AVISO}`;
   bindChips(app);
-  $$('.modo-sel [data-modo]').forEach(b => b.addEventListener('click', () => { setModo(b.dataset.modo); vistaPatologias(); }));
+  $$('.modo-sel [data-modo]').forEach(b => b.addEventListener('click', () => irModo(b.dataset.modo, vistaPatologias)));
   $('#qp').addEventListener('input', e => { const t = norm(e.target.value); $$('#lp .card-em').forEach(c => c.classList.toggle('oculto', !!t && !c.dataset.q.includes(t))); $$('#lp section').forEach(sc => sc.classList.toggle('oculto', !sc.querySelector('.card-em:not(.oculto)'))); });
   window.scrollTo(0, 0);
 }
 function bindInicio() {
-  $$('.modo-sel [data-modo]').forEach(b => b.addEventListener('click', () => { setModo(b.dataset.modo); vistaInicio(); }));
+  $$('.modo-sel [data-modo]').forEach(b => b.addEventListener('click', () => irModo(b.dataset.modo, vistaInicio)));
   bindChips(app);
   const bh = $('#borrarHist'); if (bh) bh.addEventListener('click', () => { store.set('hist', []); vistaInicio(); });
   const q = $('#q');
@@ -2902,6 +3072,104 @@ function vistaHerr(id) {
   window.scrollTo(0, 0);
 }
 
+/* ---------- Cuidados paliativos universales ---------- */
+const ICO_PAL = '🕊';
+function arsPal(claves) {
+  const ks = String(claves || '').split('|').filter(Boolean);
+  return ARSENAL.filter(a => ks.some(k => norm(a[1]).toUpperCase().includes(norm(k).toUpperCase())) && !/UAPO/i.test(a[4] || '') && !/oft[aá]lm|ótic|otic/i.test(a[2]));
+}
+function badgeArs(claves) {
+  if (!claves) return '';
+  const l = arsPal(claves);
+  if (!l.length) return `<span class="ars-no">✗ No está en el arsenal APS</span>`;
+  return `<span class="ars-si">✓ Arsenal APS: ${l.slice(0, 4).map(a => `${a[2].toLowerCase()} ${a[3]}${a[4] ? ` <b>[${a[4].replace(/ y en Arsenal (de )?Urgencia| y B arsenal de urgencia| y Arsenal Urgencia/i, '')}]</b>` : ''}`).join(' · ')}${l.length > 4 ? ' …' : ''}</span>`;
+}
+const tablaPal = f => `<div class="pal-farm">${f.map(x => `<div class="pf"><div class="pf-h"><span class="pf-n">${x[0]}</span><span class="pf-v">${x[2]}</span></div><div class="pf-d">${x[1]}</div>${x[4] ? `<div class="pf-o">${x[4]}</div>` : ''}<div class="pf-a">${badgeArs(x[3])}</div></div>`).join('')}</div>`;
+const cardPal = x => `<a class="card pal-card" href="#/pal/${x.id}"><span class="pal-ico">${x.ico}</span><b>${x.t}</b></a>`;
+function vistaPalInicio() {
+  volver(false);
+  app.innerHTML = `<div class="intro pal-intro"><h1>${ICO_PAL} Cuidados paliativos universales</h1><div class="selectores">${selectorModo()}</div>
+    <label class="buscar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="qpal" type="search" placeholder="Buscar síntoma o fármaco (ej.: disnea, morfina)" autocomplete="off"></label></div>
+    <p class="nota pal-sub">Situaciones y manejo según la Orientación Técnica MINSAL de Cuidados Paliativos Universales, con cada fármaco cruzado con el arsenal APS 2026.</p>
+    <div id="palres" class="oculto"></div>
+    <div id="palcu">
+    <div class="pal-tools">
+      <a class="acc" href="#/pal/necpal"><b>✅</b><span>NECPAL-Chile</span></a>
+      <a class="acc" href="#/pal/opioides"><b>🔁</b><span>Conversión de opioides y rescates</span></a>
+      <a class="acc" href="#/pal/arsenal"><b>💊</b><span>Arsenal APS para CPU</span></a>
+      <a class="acc" href="#/p/cpu"><b>🗺</b><span>Ingreso y derivación CPU</span></a></div>
+    ${PAL_GRUPOS.map(g => `<section class="grupo"><h2>${g[1]}</h2><div class="grid">${PAL.filter(x => x.g === g[0]).map(cardPal).join('')}</div></section>`).join('')}
+    </div>
+    <div class="aviso pal-aviso"><b>Herramienta de apoyo clínico (versión beta).</b> No reemplaza el juicio clínico ni al equipo de cuidados paliativos. ${PAL_SRC}. La app no guarda datos de pacientes.</div>`;
+  $$('.modo-sel [data-modo]').forEach(b => b.addEventListener('click', () => irModo(b.dataset.modo, vistaInicio)));
+  $('#qpal').addEventListener('input', e => {
+    const q = norm(e.target.value.trim()), r = $('#palres'), c = $('#palcu');
+    if (q.length < 2) { r.classList.add('oculto'); c.classList.remove('oculto'); return; }
+    const l = PAL.filter(x => norm(JSON.stringify(x)).includes(q));
+    r.innerHTML = l.length ? `<div class="grid">${l.map(cardPal).join('')}</div>` : '<p class="nota">Sin resultados.</p>';
+    r.classList.remove('oculto'); c.classList.add('oculto');
+  });
+  window.scrollTo(0, 0);
+}
+function vistaPalSit(x) {
+  volver(true); anotarHist('pal:' + x.id);
+  const P = x.ped || { txt: [], farm: [] };
+  const pedHtml = (P.txt.length || P.farm.length) ? `<div class="caja pal-ped"><h3>En niños, niñas y adolescentes</h3>${P.txt.length ? lista(P.txt) : ''}${P.farm.length ? tablaPal(P.farm) : ''}</div>` : '';
+  app.innerHTML = `<div class="mod-head pal-head"><span class="badge-em pal-badge">${x.ico}</span><div><h1>${x.t}</h1><p>Cuidados paliativos universales</p></div></div>
+    <p class="res">${x.res}</p>
+    ${x.eval ? caja('Evaluación', lista(x.eval)) : ''}
+    ${x.organo ? caja('Criterios que orientan a enfermedad avanzada', `<ul>${x.organo.map(o => `<li><b>${o[0]}:</b> ${o[1]}</li>`).join('')}</ul><p class="nota">Son orientativos; no definen por sí solos el fin de vida.</p>`) : ''}
+    ${x.nofarm ? caja('Manejo no farmacológico', lista(x.nofarm)) : ''}
+    ${x.farm ? caja('Manejo farmacológico (adulto)', tablaPal(x.farm)) : ''}
+    ${x.reglas ? caja('Reglas clave', lista(x.reglas)) : ''}
+    ${x.alarma ? caja('⚠ Atención', lista(x.alarma), 'alarma') : ''}
+    ${ped() || P.farm.length || P.txt.length ? pedHtml : ''}
+    ${x.der ? caja('Derivación', `<p>${x.der}</p>`) : ''}
+    ${x.id === 'ide' ? '<p><a class="tool-btn" href="#/pal/necpal">✅ Aplicar NECPAL-Chile</a></p>' : ''}${x.id === 'dolor' ? '<p><a class="tool-btn" href="#/pal/opioides">🔁 Conversión de opioides y rescates</a></p>' : ''}
+    <p class="nota">Fuente: ${PAL_SRC}, capítulo ${x.cap}. <a href="#/pal">← Todas las situaciones</a></p>
+    <p class="reportar"><a href="${mailError('Paliativos: ' + x.t)}">✉ Reportar un error</a></p>`;
+  window.scrollTo(0, 0);
+}
+const necVals = { ps: false, it: [] };
+function vistaNecpal() {
+  volver(true);
+  app.innerHTML = `<div class="intro"><h1>NECPAL-Chile</h1><p class="nota">Identificación de personas con necesidades de atención paliativa. Lo aplica el médico o enfermera con la ficha clínica; no requiere al paciente. No se guarda.</p></div>
+    <div class="caja calc"><label class="cc chk"><input type="checkbox" id="nps" ${necVals.ps ? 'checked' : ''}><span><b>Pregunta sorpresa:</b> NO me sorprendería que este paciente muriera en los próximos 12 meses (PS+).</span></label>
+    <div class="menu-sec">Parámetros</div>${NECPAL.map((t, i) => `<label class="cc chk"><input type="checkbox" data-n="${i}" ${necVals.it[i] ? 'checked' : ''}><span>${i + 1}. ${t}</span></label>`).join('')}
+    <div class="calc-res" id="nres"></div></div>
+    <p class="nota">Fuente: ${PAL_SRC}, anexos 2 y 3. <a href="#/pal/ide">Criterios por órgano</a></p>`;
+  const pintar = () => { const n = necVals.it.filter(Boolean).length, pos = necVals.ps && n > 0;
+    $('#nres').innerHTML = `<span class="pts ${pos ? 'co' : necVals.ps ? 'aj' : 'ok'}">${pos ? 'NECPAL +' : 'NECPAL −'}</span><span>${pos ? `PS+ con ${n} parámetro(s): la persona necesita atención paliativa. Ingresar al programa CPU y planificar cuidados.` : necVals.ps ? 'PS+ sin parámetros: reevaluar periódicamente.' : 'PS−: reevaluar si cambia la condición.'}</span>`; };
+  $('#nps').addEventListener('change', e => { necVals.ps = e.target.checked; pintar(); });
+  $$('[data-n]').forEach(b => b.addEventListener('change', () => { necVals.it[+b.dataset.n] = b.checked; pintar(); }));
+  pintar(); window.scrollTo(0, 0);
+}
+const opVals = { de: 'mor', v: '', a: 'bup' };
+function vistaOpioides() {
+  volver(true);
+  const sel = (id, val) => `<select id="${id}">${OPIOIDES.map(o => `<option value="${o[0]}" ${o[0] === val ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+  app.innerHTML = `<div class="intro"><h1>Conversión de opioides y rescates</h1><p class="nota">Punto de partida para la nueva dosis: iniciar más bajo y titular con rescates. La rotación entre opioides fuertes debe discutirse con el equipo de cuidados paliativos.</p></div>
+    <div class="caja calc"><div class="calc-campos"><label class="cc"><span>Opioide actual</span>${sel('opde', opVals.de)}</label><label class="cc"><span>Dosis actual</span><input type="number" step="any" inputmode="decimal" id="opv" value="${opVals.v}"></label><label class="cc"><span>Cambiar a</span>${sel('opa', opVals.a)}</label></div><div class="calc-res" id="opres"></div></div>
+    ${caja('Equivalencias (tabla 11 de la OT)', `<ul><li>Morfina oral 40 mg/día = tramadol 400 mg = codeína 400 mg = metadona 4 mg = buprenorfina TD 17,5 µg/h = fentanilo TD 12,5 µg/h.</li><li>Morfina oral a SC o EV: dividir por 2 (relación habitual 2:1; no está en la tabla de la OT).</li><li>Rescate: 5 a 10% de la dosis diaria (OT, dolor) o 1/6 de la dosis diaria (OT, disnea).</li></ul>`)}
+    <p class="nota">Fuente: ${PAL_SRC}, tabla 11.</p>`;
+  const pintar = () => { opVals.de = $('#opde').value; opVals.a = $('#opa').value; opVals.v = $('#opv').value;
+    const v = num(opVals.v), d = OPIOIDES.find(o => o[0] === opVals.de), a = OPIOIDES.find(o => o[0] === opVals.a);
+    if (!(v > 0)) { $('#opres').innerHTML = '<span class="nota">Ingrese la dosis actual.</span>'; return; }
+    const mor = v / d[2] * 40, dest = mor / 40 * a[2], morOral = mor;
+    const resc = a[0] === 'bup' || a[0] === 'fen' ? `Rescates con morfina oral: ${nf(morOral * 0.05, 1)} a ${nf(morOral * 0.1, 1)} mg (5 a 10% del equivalente oral diario).` : `Rescate: ${nf(dest * 0.05, 1)} a ${nf(dest * 0.1, 1)} (5 a 10%) o ${nf(dest / 6, 1)} (1/6), en la misma unidad.`;
+    $('#opres').innerHTML = `<span class="pts aj">${nf(dest, dest < 20 ? 1 : 0)}</span><span>${a[1]}. Equivale a ${nf(morOral, 0)} mg/día de morfina oral. Considerar reducir 25 a 50% por tolerancia cruzada incompleta. ${resc}</span>`; };
+  ['opde', 'opa'].forEach(i => $('#' + i).addEventListener('change', pintar)); $('#opv').addEventListener('input', pintar); pintar(); window.scrollTo(0, 0);
+}
+function vistaPalArs() {
+  volver(true);
+  const l = ARSENAL.filter(a => /CPU/i.test(a[4] || ''));
+  app.innerHTML = `<div class="intro"><h1>Arsenal APS para cuidados paliativos</h1><p class="nota">Fármacos marcados "CPU" en el arsenal APS 2026 (${l.length}). Abajo, los fármacos que sugiere la OT (anexo 7) y que no están en el arsenal.</p></div>
+    ${tablaArs(l)}
+    ${caja('Sugeridos por la OT y ausentes del arsenal APS', `<p>${PAL_NO_ARS.join(', ')}.</p><p class="nota">Fentanilo, metadona, ketamina y codeína están solo en hospital (HF).</p>`)}
+    <p class="nota">${ARS_LEY}</p>`;
+  window.scrollTo(0, 0);
+}
+const PAL_NO_ARS = ['ciproheptadina', 'clonidina', 'gabapentina', 'granisetrón', 'hidrato de cloral', 'lansoprazol', 'levomepromazina', 'lidocaína en parches', 'oxicodona', 'EMLA', 'parches de fentanilo'];
 /* ---------- CIE-10 ---------- */
 const tablaCie = l => `<table class="ars cie"><tbody>${l.map(c => `<tr><td><b>${c[0]}</b></td><td>${c[1]}</td><td><button class="limpiar" data-cie="${c[0]}">Copiar</button></td></tr>`).join('')}</tbody></table>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-cie]'); if (b) copiar(b.dataset.cie); });
@@ -2967,9 +3235,9 @@ function vistaEjercicios() {
 function aplicarTema() {
   const t = estado.tema === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro') : estado.tema;
   document.documentElement.dataset.theme = t;
-  const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = t === 'oscuro' ? '#0E1D3B' : '#1F3A6E';
+  const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = pal() ? (t === 'oscuro' ? '#24163A' : '#4E2F6E') : t === 'oscuro' ? '#0E1D3B' : '#1F3A6E';
 }
-function setModo(md) { estado.modo = md; store.set('modo', md); document.body.classList.toggle('modo-ped', md === 'ped'); }
+function setModo(md) { estado.modo = md; store.set('modo', md); document.body.classList.toggle('modo-ped', md === 'ped'); document.body.classList.toggle('modo-pal', md === 'pal'); aplicarTema(); }
 function hoja(titulo, html, onOpen) {
   cerrarHoja();
   const d = document.createElement('div'); d.className = 'hoja-fondo'; d.id = 'hoja';
@@ -2988,7 +3256,7 @@ function hojaMenu() {
   const instal = esStandalone() ? `<div class="menu-item off">✓ App instalada en este dispositivo</div>` : `<button class="menu-item" data-acc="instalar">⤓ Instalar app (funciona sin internet)</button>`;
   hoja('Menú', `
     <div class="menu-sec">Modo</div>
-    <div class="vistas ancho"><button data-modo="adulto" class="${!ped() ? 'act' : ''}">Adulto</button><button data-modo="ped" class="${ped() ? 'act' : ''}">Pediátrico</button></div>
+    <div class="vistas ancho"><button data-modo="adulto" class="${estado.modo === 'adulto' ? 'act' : ''}">Adulto</button><button data-modo="ped" class="${ped() ? 'act' : ''}">Pediátrico</button><button data-modo="pal" class="${pal() ? 'act' : ''}">Paliativo</button></div>
     <div class="menu-sec">Navegar</div>
     <a class="menu-item" href="#/">⌂ Inicio</a>
     <a class="menu-item" href="#/sint">🩺 ¿Qué tiene mi paciente?</a>
@@ -3000,6 +3268,7 @@ function hojaMenu() {
     <a class="menu-item" href="#/arsenal">💊 Arsenal APS</a>
     <a class="menu-item" href="#/dosis">⚖ Dosis pediátricas</a>
     <a class="menu-item" href="#/embarazo">🤰 Embarazo y lactancia</a>
+    <a class="menu-item" href="#/pal">🕊 Cuidados paliativos</a>
     <a class="menu-item" href="#/cie10">🔎 Buscar código CIE-10</a>
     <a class="menu-item" href="#/ejercicios">🏃 Ejercicios para pacientes</a>
     <a class="menu-item" href="#/guia-ic">✍ Cómo escribir una buena interconsulta</a>
@@ -3013,7 +3282,7 @@ function hojaMenu() {
     <button class="menu-item" data-acc="nov">✦ Novedades de la versión</button>
     <a class="menu-item" href="${mailError('General')}">✉ Reportar un error</a>
     <div class="menu-pie">Patologías APS v${VERSION} · Salud Constitución<br>Fuentes revisadas al ${FECHA_REV}. No guarda datos de pacientes.</div>`, d => {
-    d.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => { setModo(b.dataset.modo); cerrarHoja(); ruta(); }));
+    d.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => { cerrarHoja(); irModo(b.dataset.modo, ruta); }));
     d.querySelectorAll('[data-tema]').forEach(b => b.addEventListener('click', () => { estado.tema = b.dataset.tema; store.set('tema', estado.tema); aplicarTema(); d.querySelectorAll('[data-tema]').forEach(x => x.classList.toggle('act', x === b)); }));
     const ex = d.querySelector('[data-acc=exam]'); if (ex) ex.addEventListener('click', hojaExamenes);
     d.querySelectorAll('a.menu-item').forEach(a => a.addEventListener('click', cerrarHoja));
@@ -3028,6 +3297,8 @@ async function instalar() {
   hoja('Instalar la app', `<ol class="pasos-inst"><li><b>Android (Chrome)</b>: menú ⋮ → <b>"Instalar aplicación"</b> o "Agregar a pantalla principal".</li><li><b>iPhone/iPad (Safari)</b>: Compartir → "Agregar a pantalla de inicio".</li><li><b>Computador (Chrome/Edge)</b>: ícono de instalar en la barra de direcciones.</li></ol><p class="nota">La instalación requiere abrir la app desde su dirección web (GitHub Pages), no como archivo local.</p>`);
 }
 const CAMBIOS = [
+  { v: '0.6.1 beta', f: '30-12-2026', items: ['Selector de modo centrado.', 'Tarjetas de paliativos solo con ícono y título.', 'Cuidados paliativos se movió en el menú, después de Embarazo y lactancia.'] },
+  { v: '0.6 beta', f: '30-12-2026', items: ['Nuevo modo Paliativo (con su propio color): 11 situaciones de la Orientación Técnica de Cuidados Paliativos Universales, con dosis de adultos y NNA.', 'Cada fármaco indica si está en el arsenal APS 2026 y su código.', 'Herramientas: NECPAL-Chile, conversión de opioides y rescates, y arsenal APS para CPU.'] },
   { v: '0.5.1 beta', f: '17-12-2026', items: ['H. pylori: tratamiento según protocolo local (amoxicilina + omeprazol; segunda línea con bismuto).', 'Exámenes: formulario de solicitud de vitamina B12.', 'FIB-4 con ícono de hígado.'] },
   { v: '0.5 beta', f: '17-12-2026', items: ['Herramientas en tarjetas con ícono y botón "?" para solicitar nuevas.', 'Códigos CIE-10 sin punto, como en SIS Maule.', 'Opciones de "Enviado para" iguales a SIS Maule.', 'Arsenal: se quitó el alcohol etílico de las sugerencias.'] },
   { v: '0.4 beta', f: '17-12-2026', items: ['Interconsulta en el orden de SIS Maule, con botón para copiar cada campo y control de caracteres.', 'Lista de verificación para evitar el rechazo de la interconsulta.', 'Búsqueda de códigos CIE-10.', 'Calculadora de dosis pediátricas con presentaciones del arsenal.', 'Fármacos en embarazo y lactancia.', 'CHA₂DS₂-VASc en fibrilación auricular.', 'Ejercicios SERMEF para pacientes con dolor musculoesquelético.', 'Favoritos y vistos recientemente.'] },
@@ -3079,6 +3350,7 @@ function ruta() {
   if (h[0] === 'pat') return vistaPatologias();
   if (h[0] === 'examenes') return vistaExamenes();
   if (h[0] === 'arsenal') return vistaArsenal();
+  if (h[0] === 'pal') { if (!pal()) setModo('pal'); const x = PAL.find(y => y.id === h[1]); if (x) return vistaPalSit(x); if (h[1] === 'necpal') return vistaNecpal(); if (h[1] === 'opioides') return vistaOpioides(); if (h[1] === 'arsenal') return vistaPalArs(); return vistaPalInicio(); }
   if (h[0] === 'dosis') return vistaDosis();
   if (h[0] === 'embarazo') return vistaEmb();
   if (h[0] === 'cie10') return vistaCie();
@@ -3090,6 +3362,7 @@ function ruta() {
 }
 $('#volver').addEventListener('click', () => history.length > 1 ? history.back() : (location.hash = '#/'));
 document.body.classList.toggle('modo-ped', ped());
+document.body.classList.toggle('modo-pal', pal());
 aplicarTema();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (estado.tema === 'auto') aplicarTema(); }); } catch (e) {}
 $('#btnTel').addEventListener('click', hojaTelefonos);

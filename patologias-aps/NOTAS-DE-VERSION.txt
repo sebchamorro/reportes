@@ -1,5 +1,18 @@
 PATOLOGÍAS APS · NOTAS DE VERSIÓN
 
+0.6.1 beta (30-12-2026)
+- Selector de modo fijo y centrado, en la misma posición en los tres modos.
+- Tarjetas de paliativos solo con ícono y título.
+- Cuidados paliativos va después de Embarazo y lactancia en el menú.
+
+0.6 beta (30-12-2026)
+- Nuevo modo Paliativo (tercer modo junto a Adulto y Pediátrico, con color ciruela propio).
+- 11 situaciones de la Orientación Técnica de Cuidados Paliativos Universales (MINSAL 2022):
+  identificación, dolor, disnea y tos, náuseas, constipación, boca, delirium, ánimo y sueño,
+  sedación paliativa, últimos días y hemorragia. Dosis de adultos y NNA.
+- Cada fármaco muestra si está en el arsenal APS 2026 y su código.
+- Herramientas: NECPAL-Chile, conversión de opioides y rescates, arsenal APS para CPU.
+
 0.5.1 beta (17-12-2026)
 - H. pylori: tratamiento según protocolo local (1.ª línea amoxicilina + omeprazol 14 días;
   2.ª línea cuádruple con bismuto si hay disponibilidad; derivación a Gastroenterología).
