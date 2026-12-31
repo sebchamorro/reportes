@@ -1,4 +1,4 @@
-PATOLOGÍAS APS 0.6.1 beta · PUNTOS PARA REVISIÓN CLÍNICA
+PATOLOGÍAS APS 0.7 beta · PUNTOS PARA REVISIÓN CLÍNICA
 (Ya no se muestran en la app; quedan solo aquí.)
 
 P. Módulo Paliativo (0.6)
@@ -9,6 +9,15 @@ P. Módulo Paliativo (0.6)
 - Gabapentina, levomepromazina, oxicodona, parches de lidocaína y de fentanilo no están en el
   arsenal APS; fentanilo, metadona, ketamina y codeína solo en hospital (HF).
 - Confirmar el destino local de "Ingreso y derivación CPU" (agendas HC 352/358, HRT 185/918).
+
+P2. Canasta CPU 2027 (0.7)
+- Dosis agregadas por mí, no vienen de la OT ni del ORD: tramadol/paracetamol 1-2 comp c/6-8 h
+  (máx. 8/día); tramadol LP 100 mg c/12 h; ketorolaco SL 30 mg c/8 h; buprenorfina 10 µg/h c/7 días;
+  metronidazol gel 0,75% en cada curación.
+- Bomba elastomérica: la OT habla de 0,5 mL/h por 8 días; la canasta trae 275 mL a 1,5 mL/h
+  (unas 180 h). Confirmar cómo se carga localmente (volumen y días).
+- Haloperidol, metoclopramida, lactulosa, paracetamol, amitriptilina y sertralina no vienen en
+  la canasta CPU 2027: confirmar que se siguen dando desde el arsenal del CESFAM.
 
 A0. Nuevos en 0.4
 - H. pylori: bismuto y tetraciclina no figuran en el arsenal APS 2026 (la app indica evaluar disponibilidad).

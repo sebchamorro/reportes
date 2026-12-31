@@ -1,5 +1,13 @@
 PATOLOGÍAS APS · NOTAS DE VERSIÓN
 
+0.7 beta (31-12-2026)
+- Canasta de fármacos e insumos CPU 2027 (ORD 5477, SS Maule): cada fármaco de paliativos indica si viene en la canasta.
+- Nuevas opciones de tratamiento: tramadol/paracetamol, tramadol LP 100 mg, ketorolaco sublingual 30 mg,
+  buprenorfina 10 µg/h, ondansetrón bucodispersable, metronidazol gel 0,75% y bomba elastomérica 1,5 mL/h.
+- Nueva situación: piel, lesiones por presión y úlceras tumorales (con insumos de curación de la canasta).
+- Etiqueta "Cuidados paliativos universales" bajo el título en modo Paliativo.
+- Las tablas del arsenal se desplazan dentro de su recuadro en el celular.
+
 0.6.1 beta (30-12-2026)
 - Selector de modo fijo y centrado, en la misma posición en los tres modos.
 - Tarjetas de paliativos solo con ícono y título.
